@@ -44,7 +44,28 @@
     "groundnuts": "peanut",
     "earthnut": "peanut",
     "monkey nut": "peanut",
-    "monkey nuts": "peanut"
+    "monkey nuts": "peanut",
+    "cocoa": "cocoa",
+    "cacao": "cocoa",
+    "cocoa powder": "cocoa",
+    "cocoa mass": "cocoa",
+    "cocoa liquor": "cocoa",
+    "cocoa nibs": "cocoa",
+    "cocoa solids": "cocoa",
+    "chocolate": "cocoa",
+    "dark chocolate": "cocoa",
+    "milk chocolate": "cocoa",
+    "white chocolate": "cocoa",
+    "plain chocolate": "cocoa",
+    "hot chocolate": "cocoa",
+    "drinking chocolate": "cocoa",
+    "chocolate chips": "cocoa",
+    "couverture": "cocoa",
+    "choc": "cocoa",
+    "duck": "duck",
+    "duck meat": "duck",
+    "goose": "goose",
+    "goose meat": "goose"
   },
   "groups": {
     "tree nuts": {
@@ -540,18 +561,182 @@
       "message": "Gluten: wheat, barley, rye, spelt, kamut, and triticale added. (Note: oats are handled separately.)"
     },
     "dairy": {
-      "display_name": "Dairy (cow's milk)",
+      "display_name": "Dairy / milk",
       "members": [
-        "cow_milk"
+        "cow_milk",
+        "goat_milk",
+        "sheep_milk",
+        "buffalo_milk"
       ],
-      "message": "Dairy: cow's milk added (the model automatically links it to sheep and goat milk)."
+      "all_members": [
+        "cow_milk",
+        "goat_milk",
+        "sheep_milk",
+        "buffalo_milk",
+        "camel_milk",
+        "mare_milk",
+        "donkey_milk",
+        "yak_milk"
+      ],
+      "message": "Dairy / milk: cow, goat, sheep, and buffalo milk checked (camel, mare, donkey, and yak milk listed unchecked below)."
     },
     "milk": {
-      "display_name": "Dairy (cow's milk)",
+      "display_name": "Dairy / milk",
       "members": [
-        "cow_milk"
+        "cow_milk",
+        "goat_milk",
+        "sheep_milk",
+        "buffalo_milk"
       ],
-      "message": "Dairy: cow's milk added (the model automatically links it to sheep and goat milk)."
+      "all_members": [
+        "cow_milk",
+        "goat_milk",
+        "sheep_milk",
+        "buffalo_milk",
+        "camel_milk",
+        "mare_milk",
+        "donkey_milk",
+        "yak_milk"
+      ],
+      "message": "Dairy / milk: cow, goat, sheep, and buffalo milk checked (camel, mare, donkey, and yak milk listed unchecked below)."
+    },
+    "beans": {
+      "display_name": "Legumes (beans & pulses)",
+      "members": [
+        "soybean",
+        "mung_bean",
+        "chickpea",
+        "lupin",
+        "lentil",
+        "pea",
+        "green_bean"
+      ],
+      "message": "Legumes (beans & pulses): 7 legume members listed (uncheck any you tolerate)."
+    },
+    "bean": {
+      "display_name": "Legumes (beans & pulses)",
+      "members": [
+        "soybean",
+        "mung_bean",
+        "chickpea",
+        "lupin",
+        "lentil",
+        "pea",
+        "green_bean"
+      ],
+      "message": "Legumes (beans & pulses): 7 legume members listed (uncheck any you tolerate)."
+    },
+    "crustacean": {
+      "display_name": "Crustaceans",
+      "members": [
+        "shrimp",
+        "crab",
+        "lobster",
+        "crayfish",
+        "krill"
+      ],
+      "message": "Crustaceans: 5 crustacean species added."
+    },
+    "crustaceans": {
+      "display_name": "Crustaceans",
+      "members": [
+        "shrimp",
+        "crab",
+        "lobster",
+        "crayfish",
+        "krill"
+      ],
+      "message": "Crustaceans: 5 crustacean species added."
+    },
+    "mollusc": {
+      "display_name": "Molluscs",
+      "members": [
+        "squid",
+        "octopus",
+        "cuttlefish",
+        "clam",
+        "oyster",
+        "mussel",
+        "scallop",
+        "snail",
+        "abalone",
+        "whelk"
+      ],
+      "message": "Molluscs: 10 mollusc species added."
+    },
+    "molluscs": {
+      "display_name": "Molluscs",
+      "members": [
+        "squid",
+        "octopus",
+        "cuttlefish",
+        "clam",
+        "oyster",
+        "mussel",
+        "scallop",
+        "snail",
+        "abalone",
+        "whelk"
+      ],
+      "message": "Molluscs: 10 mollusc species added."
+    },
+    "mollusk": {
+      "display_name": "Molluscs",
+      "members": [
+        "squid",
+        "octopus",
+        "cuttlefish",
+        "clam",
+        "oyster",
+        "mussel",
+        "scallop",
+        "snail",
+        "abalone",
+        "whelk"
+      ],
+      "message": "Molluscs: 10 mollusc species added."
+    },
+    "mollusks": {
+      "display_name": "Molluscs",
+      "members": [
+        "squid",
+        "octopus",
+        "cuttlefish",
+        "clam",
+        "oyster",
+        "mussel",
+        "scallop",
+        "snail",
+        "abalone",
+        "whelk"
+      ],
+      "message": "Molluscs: 10 mollusc species added."
+    },
+    "seed": {
+      "display_name": "Seeds",
+      "members": [
+        "sesame_seed",
+        "mustard_seed",
+        "sunflower_seed",
+        "pumpkin_seed",
+        "hemp_seed",
+        "perilla_seed",
+        "buckwheat"
+      ],
+      "message": "Seeds: 7 seed allergens added."
+    },
+    "seeds": {
+      "display_name": "Seeds",
+      "members": [
+        "sesame_seed",
+        "mustard_seed",
+        "sunflower_seed",
+        "pumpkin_seed",
+        "hemp_seed",
+        "perilla_seed",
+        "buckwheat"
+      ],
+      "message": "Seeds: 7 seed allergens added."
     }
   },
   "ask_which": {
@@ -596,6 +781,34 @@
             "peanut"
           ],
           "group": "tree_nut"
+        }
+      ]
+    },
+    "coco": {
+      "prompt": "'coco' could mean Cocoa / Chocolate or Coconut. Both are treated as active until you choose.",
+      "provisional_keys": [
+        "cocoa",
+        "coconut"
+      ],
+      "options": [
+        {
+          "label": "Cocoa / Chocolate",
+          "keys": [
+            "cocoa"
+          ]
+        },
+        {
+          "label": "Coconut",
+          "keys": [
+            "coconut"
+          ]
+        },
+        {
+          "label": "Both Cocoa & Coconut",
+          "keys": [
+            "cocoa",
+            "coconut"
+          ]
         }
       ]
     }

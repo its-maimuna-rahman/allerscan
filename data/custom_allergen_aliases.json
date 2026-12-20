@@ -1,0 +1,99 @@
+{
+  "coffee": [
+    "coffee", "espresso", "arabica", "robusta", "caffeine", "coffee extract",
+    "coffee bean", "coffee beans", "instant coffee", "mocha", "decaf coffee"
+  ],
+  "vanilla": [
+    "vanilla", "vanillin", "vanilla extract", "vanilla bean", "vanilla beans",
+    "vanilla pod", "vanilla flavouring", "vanilla flavoring", "ethyl vanillin"
+  ],
+  "cinnamon": [
+    "cinnamon", "cassia", "ceylon cinnamon", "ground cinnamon", "cinnamon bark",
+    "cinnamon oil", "cinnamon extract", "cinnamaldehyde"
+  ],
+  "garlic": [
+    "garlic", "garlic powder", "garlic extract", "garlic oil", "roasted garlic",
+    "dried garlic", "minced garlic", "allium sativum"
+  ],
+  "onion": [
+    "onion", "onions", "onion powder", "onion extract", "shallot", "shallots",
+    "scallion", "scallions", "spring onion", "chives", "leek", "leeks"
+  ],
+  "banana": [
+    "banana", "bananas", "plantain", "plantains", "banana puree", "banana powder",
+    "banana flour", "dried banana"
+  ],
+  "kiwi": [
+    "kiwi", "kiwifruit", "kiwi fruit", "chinese gooseberry", "actinidia"
+  ],
+  "avocado": [
+    "avocado", "avocados", "avocado oil", "guacamole"
+  ],
+  "strawberry": [
+    "strawberry", "strawberries", "strawberry puree", "strawberry juice",
+    "strawberry extract", "strawberry flavouring"
+  ],
+  "citrus": [
+    "citrus", "orange", "lemon", "lime", "grapefruit", "mandarin", "tangerine",
+    "clementine", "bergamot", "pomelo", "yuzu", "citron", "orange peel", "lemon peel",
+    "lemon juice", "orange juice", "lime juice"
+  ],
+  "cocoa": [
+    "cocoa", "cacao", "cocoa powder", "cocoa mass", "cocoa liquor", "cocoa nibs",
+    "cocoa solids", "chocolate", "dark chocolate", "milk chocolate", "white chocolate",
+    "hot chocolate", "drinking chocolate", "chocolate chips", "couverture", "choc"
+  ],
+  "ginger": [
+    "ginger", "ginger root", "ground ginger", "ginger powder", "ginger extract", "ginger oil"
+  ],
+  "honey": [
+    "honey", "raw honey", "wildflower honey", "manuka honey", "clover honey", "bee pollen"
+  ],
+  "turmeric": [
+    "turmeric", "curcuma", "curcumin", "ground turmeric", "turmeric extract"
+  ],
+  "mint": [
+    "mint", "peppermint", "spearmint", "menthol", "mint extract", "peppermint oil"
+  ],
+  "coriander": [
+    "coriander", "cilantro", "coriander seed", "coriander seeds", "ground coriander"
+  ],
+  "cumin": [
+    "cumin", "cumin seed", "cumin seeds", "ground cumin", "jeera"
+  ],
+  "nutmeg": [
+    "nutmeg", "mace", "ground nutmeg", "nutmeg oil"
+  ],
+  "clove": [
+    "clove", "cloves", "clove oil", "eugenol"
+  ],
+  "cardamom": [
+    "cardamom", "cardamom pods", "green cardamom", "black cardamom", "ground cardamom"
+  ],
+  "poppy seed": [
+    "poppy", "poppy seed", "poppy seeds", "poppyseed", "poppyseeds"
+  ],
+  "flaxseed": [
+    "flax", "flaxseed", "flaxseeds", "flax seed", "flax seeds", "linseed", "linseeds", "flaxseed oil", "linseed oil"
+  ],
+  "chia": [
+    "chia", "chia seed", "chia seeds"
+  ],
+  "mushroom": [
+    "mushroom", "mushrooms", "shiitake", "portobello", "porcini", "button mushroom",
+    "champignon", "oyster mushroom", "truffle", "fungi", "mycoprotein", "quorn"
+  ],
+  "yeast": [
+    "yeast", "baker's yeast", "bakers yeast", "brewer's yeast", "brewers yeast",
+    "nutritional yeast", "yeast extract", "autolyzed yeast"
+  ],
+  "tea": [
+    "tea", "black tea", "green tea", "matcha", "oolong", "white tea", "tea extract"
+  ],
+  "chili": [
+    "chili", "chilli", "chile", "cayenne", "jalapeno", "habanero", "paprika", "capsaicin", "red pepper flakes"
+  ],
+  "gelatin": [
+    "gelatin", "gelatine", "hydrolyzed collagen", "collagen"
+  ]
+}

@@ -11,8 +11,9 @@ Run:
     python scan_benchmark.py --engine both
     python scan_benchmark.py --engine easyocr --variant rgb
     python scan_benchmark.py --sweep-target-h 24,32,40 # tune the zoom size on your own photos
-    python scan_benchmark.py --module photo_scanner_old --csv old.csv   # score your previous scanner the same way
-Outputs a table and scan_report.csv.
+    python scan_benchmark.py --module photo_scanner_old --csv old.csv   # score your previous scanner and export CSV
+Persists per-photo rows and summaries to the SQLite reporting store (`report_type='scan_benchmark'`).
+Use `--csv PATH` or `--md PATH` for explicit file exports.
 
 The numbers that matter for an allergy app:
     missed allergens (FN)        a real allergen that is in neither the text nor the "uncertain" list  -> must be 0
@@ -35,6 +36,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from nlp_parser import parse_label
+from reporting import fingerprint_payload, start_run
 
 ps = None   # the scanner module under test, chosen by --module (default: photo_scanner)
 
@@ -58,11 +60,20 @@ def word_f1(truth: str, pred: str) -> float:
     return 2 * prec * rec / (prec + rec)
 
 
-def expected_allergens(path: Path, truth: str) -> set:
+def expected_allergens(path: Path, truth: str, strict: bool = True) -> set:
+    """B-L14: Fail loudly when metadata `.allergens.json` disagrees with `parse_label(truth)`."""
+    parsed = set(parse_label(truth).keys())
     override = path.with_suffix(".allergens.json")
     if override.exists():
-        return set(json.loads(override.read_text()))
-    return set(parse_label(truth).keys())
+        meta = set(json.loads(override.read_text(encoding="utf-8")))
+        if strict and meta != parsed:
+            raise ValueError(
+                f"Metadata mismatch for {path.name}: .allergens.json has {sorted(meta)} "
+                f"but parse_label(truth) has {sorted(parsed)} "
+                f"(extra={sorted(meta - parsed)}, missing={sorted(parsed - meta)})."
+            )
+        return meta
+    return parsed
 
 
 def run_once(folder: Path, label: str):
@@ -118,9 +129,8 @@ def main():
     ap.add_argument("--variant", choices=["auto", "rgb", "clahe"])
     ap.add_argument("--sweep-target-h", help="comma list, e.g. 24,32,40")
     ap.add_argument("--module", default="photo_scanner", help="scanner module to test, e.g. photo_scanner_old")
-    reports_dir = Path(__file__).resolve().parent.parent / "reports"
-    default_csv = str(reports_dir / "scan_report.csv") if reports_dir.is_dir() else "scan_report.csv"
-    ap.add_argument("--csv", default=default_csv)
+    ap.add_argument("--csv", default=None, help="optional explicit CSV export path after saving to SQLite")
+    ap.add_argument("--md", default=None, help="optional Markdown summary report path")
     ap.add_argument("--verbose", action="store_true", help="print every photo with a miss or false alarm")
     a = ap.parse_args()
     global ps
@@ -161,11 +171,62 @@ def main():
     print("\n" + " | ".join(keys))
     for s in summaries:
         print(" | ".join(str(s[k]) for k in keys))
-    with open(a.csv, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(all_rows[0].keys()))
-        w.writeheader()
-        w.writerows(all_rows)
-    print(f"\nPer-photo results written to {a.csv}")
+    fp = fingerprint_payload({
+        "folder": str(folder),
+        "module": a.module,
+        "engine": a.engine or (cfg.get("engine") if cfg else None),
+        "variant": a.variant or (cfg.get("variant_mode") if cfg else None),
+        "sweep_target_h": a.sweep_target_h,
+        "photos": [r["photo"] for r in all_rows],
+    })
+    with start_run(
+        "scan_benchmark",
+        "tools/scan_benchmark.py",
+        source_fingerprint=fp,
+        metadata={
+            "folder": str(folder),
+            "module": a.module,
+            "engine": a.engine or (cfg.get("engine") if cfg else None),
+            "variant": a.variant or (cfg.get("variant_mode") if cfg else None),
+            "sweep_target_h": a.sweep_target_h,
+            "labels": [s["run"] for s in summaries],
+            "photo_rows": len(all_rows),
+        },
+    ) as run:
+        run.write_scan_benchmark(summaries, all_rows)
+        print(f"\nStored scan_benchmark run_id={run.run_id} in SQLite reporting store.")
+
+    if a.csv:
+        csv_path = Path(a.csv)
+        csv_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(csv_path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(all_rows[0].keys()))
+            w.writeheader()
+            w.writerows(all_rows)
+        print(f"Per-photo results exported to {csv_path}")
+    if a.md:
+        md_lines = [
+            f"# Photo Scanner Benchmark ({a.engine or cfg.get('engine', 'default')})",
+            "",
+            "| " + " | ".join(keys) + " |",
+            "| " + " | ".join(["---"] * len(keys)) + " |",
+        ]
+        for s in summaries:
+            md_lines.append("| " + " | ".join(str(s[k]) for k in keys) + " |")
+        md_lines.extend([
+            "",
+            "## Per-Photo Results",
+            "",
+            "| photo | ok | expected | tp | fp | fn | fn_after_uncertain | word_f1 | rotation | seconds | missed |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
+        ])
+        for r in all_rows:
+            md_lines.append(
+                f"| {r['photo']} | {r['ok']} | {r['expected']} | {r['tp']} | {r['fp']} | {r['fn']} | "
+                f"{r['fn_after_uncertain']} | {r['word_f1']} | {r['rotation']} | {r['seconds']} | {r['missed'] or '-'} |"
+            )
+        Path(a.md).write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+        print(f"Markdown report written to {a.md}")
     if any(s["missed_allergens"] for s in summaries):
         print("WARNING: at least one real allergen was missed. Fix those photos first (see 'missed' column).")
 

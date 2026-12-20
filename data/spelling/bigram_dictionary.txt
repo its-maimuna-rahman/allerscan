@@ -7,7 +7,6 @@ sesame seeds	61
 tomato paste	59
 skimmed milk	59
 milk powder	59
-tree nuts	59
 bean sprouts	57
 black pepper	54
 olive oil	53
@@ -18,6 +17,8 @@ rice noodles	51
 fish sauce	51
 durum wheat	51
 egg yolk	51
+dark chocolate	50
+cocoa mass	50
 sunflower oil	50
 onion powder	50
 cocoa butter	49
@@ -65,6 +66,8 @@ earth nut	30
 earth nuts	30
 manila nut	30
 manila nuts	30
+earthnut oil	30
+groundnut oil	30
 brazil nut	30
 brazil nuts	30
 para nut	30
@@ -102,7 +105,6 @@ hazelnut extract	30
 pistachio nut	30
 pistachio nuts	30
 pistacia vera	30
-green almond	30
 green almonds	30
 macadamia nut	30
 macadamia nuts	30
@@ -143,6 +145,9 @@ black mustard	30
 white mustard	30
 mustard greens	30
 mustard bran	30
+brassica nigra	30
+brassica juncea	30
+brassica alba	30
 sunflower seed	30
 sunflower butter	30
 sunflower flour	30
@@ -150,6 +155,7 @@ sunflower protein	30
 helianthus annuus	30
 sunflower kernel	30
 sunflower kernels	30
+sunflower lecithin	30
 pumpkin seed	30
 pumpkin oil	30
 pumpkin kernel	30
@@ -175,6 +181,7 @@ soy grits	30
 soy sprouts	30
 soy fiber	30
 glycine max	30
+soya lecithin	30
 mung bean	30
 mung beans	30
 moong bean	30
@@ -186,8 +193,6 @@ moong dal	30
 vigna radiata	30
 mung flour	30
 mung starch	30
-glass noodles	30
-cellophane noodles	30
 garbanzo bean	30
 garbanzo beans	30
 chick pea	30
@@ -212,6 +217,7 @@ almond protein	30
 blanched almond	30
 blanched almonds	30
 almond powder	30
+green almond	30
 cow meat	30
 buffalo meat	30
 bull meat	30
@@ -219,6 +225,8 @@ corned beef	30
 flank steak	30
 beef protein	30
 beef extract	30
+beef tenderloin	30
+beef sausage	30
 pork fat	30
 pork protein	30
 pork rinds	30
@@ -226,6 +234,8 @@ pork gelatin	30
 pork extract	30
 sus scrofa	30
 pork rind	30
+pork tenderloin	30
+pork sausage	30
 chicken meat	30
 chicken protein	30
 chicken extract	30
@@ -239,6 +249,8 @@ ovis aries	30
 lamb meat	30
 lamb protein	30
 lamb extract	30
+mutton tallow	30
+lamb tallow	30
 horse meat	30
 equine meat	30
 equus caballus	30
@@ -271,7 +283,6 @@ dried egg	30
 powdered egg	30
 egg solids	30
 egg lecithin	30
-egg substitutes	30
 egg protein	30
 ewe milk	30
 ovine milk	30
@@ -283,6 +294,7 @@ goat dairy	30
 goat cheese	30
 buffalo milk	30
 buffalo's milk	30
+buffalo mozzarella	30
 yak milk	30
 yak's milk	30
 yak dairy	30
@@ -363,11 +375,9 @@ snow pea	30
 snow peas	30
 sweet chestnut	30
 sweet chestnuts	30
-horse chestnut	30
 chestnut flour	30
 chestnut puree	30
 chestnut extract	30
-water chestnut	30
 green bean	30
 string bean	30
 string beans	30
@@ -497,6 +507,7 @@ manta ray	30
 shark fin	30
 shark meat	30
 rock salmon	30
+shark flake	30
 frog legs	30
 frog leg	30
 frog meat	30
@@ -622,6 +633,7 @@ turkey breast	30
 ground turkey	30
 turkey protein	30
 turkey extract	30
+turkey ham	30
 prunus persica	30
 peach extract	30
 peach juice	30
@@ -783,6 +795,7 @@ crab sticks	30
 crab extract	30
 crab paste	30
 callinectes sapidus	30
+cancer pagurus	30
 maine lobster	30
 rock lobster	30
 spiny lobster	30
@@ -885,7 +898,6 @@ felon herb	30
 sailor's tobacco	30
 solanum tuberosum	30
 white potato	30
-sweet potato	30
 potato starch	30
 potato flour	30
 potato protein	30
@@ -962,6 +974,26 @@ dairy products	30
 milk product	30
 milk products	30
 milk derivatives	30
+cocoa powder	30
+cocoa liquor	30
+cocoa nibs	30
+cocoa solids	30
+cocoa beans	30
+cacao powder	30
+cacao nibs	30
+plain chocolate	30
+hot chocolate	30
+drinking chocolate	30
+chocolate chips	30
+chocolate chunks	30
+chocolate powder	30
+duck meat	30
+duck fat	30
+duck breast	30
+peking duck	30
+goose meat	30
+goose fat	30
+foie gras	30
 natural flavour	30
 natural flavor	30
 natural flavours	30
@@ -970,12 +1002,16 @@ spice extracts	30
 vegetable protein	30
 malt flavouring	30
 modified starch	30
-tree nut	30
+modified starches	30
+cellophane noodles	30
+glass noodles	30
+glucose syrup	30
 oat drink	30
 cashew milk	30
 hazelnut milk	30
 pea milk	30
 macadamia milk	30
+soya milk	30
 sulfiting agents	30
 sulfur dioxide	30
 sodium sulfite	30
@@ -1077,7 +1113,6 @@ paprika oleoresins	30
 saffron extract	30
 saffron extracts	30
 crocus sativus	30
-crocus sativuses	30
 resinous glaze	30
 confectioner's glaze	30
 confectioner's glazes	30
@@ -1187,6 +1222,7 @@ flour skimmed	29
 butter soy	29
 of peanuts	29
 milk egg	29
+tree nuts	29
 onions garlic	28
 vegetable oil	27
 cheese cow	26
@@ -1230,9 +1266,7 @@ sprouts peanuts	20
 tamarind fish	20
 sauce palm	20
 sugar garlic	20
-dark chocolate	20
 chocolate cocoa	20
-cocoa mass	20
 mass sugar	20
 sugar cocoa	20
 butter emulsifier	20

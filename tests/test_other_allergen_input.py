@@ -18,9 +18,12 @@ import sys
 from pathlib import Path
 import pytest
 
-SRC_DIR = Path(__file__).resolve().parent.parent / "src"
+ROOT = Path(__file__).resolve().parent.parent
+SRC_DIR = ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import allergen_kb as kb
 import term_resolver as tr
@@ -257,14 +260,12 @@ def test_custom_matcher_whole_word_plural_phrase_tolerance():
 
 
 def test_app_level_tree_nuts_group_headless():
-    from streamlit.testing.v1 import AppTest
-    app_path = str(Path(__file__).resolve().parent.parent / "app.py")
-    at = AppTest.from_file(app_path, default_timeout=30)
-    at.run()
+    from tests.conftest import open_authed_app
+    at = open_authed_app()
     assert not at.exception
 
     at.sidebar.text_input[0].input("tree nuts")
-    at.sidebar.button[0].click().run()
+    next(b for b in at.sidebar.button if b.label == "Add").click().run()
     assert not at.exception
 
     markdown_values = [m.value for m in at.sidebar.markdown]
@@ -274,14 +275,12 @@ def test_app_level_tree_nuts_group_headless():
 
 
 def test_app_level_custom_allergen_headless():
-    from streamlit.testing.v1 import AppTest
-    app_path = str(Path(__file__).resolve().parent.parent / "app.py")
-    at = AppTest.from_file(app_path, default_timeout=30)
-    at.run()
+    from tests.conftest import open_authed_app
+    at = open_authed_app()
     assert not at.exception
 
     at.sidebar.text_input[0].input("jackfruit")
-    at.sidebar.button[0].click().run()
+    next(b for b in at.sidebar.button if b.label == "Add").click().run()
     assert not at.exception
 
     markdown_values = [m.value for m in at.sidebar.markdown]

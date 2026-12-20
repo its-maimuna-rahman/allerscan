@@ -60,16 +60,28 @@ def clean_token(s: str) -> str:
     return re.sub(r"[^a-z0-9\-']", "", s.strip().lower())
 
 
+_ALREADY_PLURAL_EXCEPTIONS = {
+    "bass", "cress", "watercress", "lemongrass", "molasses", "hummus", "couscous",
+    "octopus", "citrus", "asparagus", "lotus", "hibiscus", "cannabis", "anisakis",
+}
+
+
 def pluralize(word: str) -> List[str]:
-    """Generate standard English plurals for a food token."""
+    """Generate standard English plurals without creating double-plurals (C-H9)."""
     w = word.lower().strip()
     if not w or len(w) < 3:
         return [w]
     forms = [w]
     if w.endswith("y") and len(w) > 3 and w[-2] not in "aeiou":
         forms.append(w[:-1] + "ies")
-    elif w.endswith(("s", "sh", "ch", "x", "z")):
+    elif w.endswith(("sh", "ch", "x", "z")):
         forms.append(w + "es")
+    elif w.endswith("ss"):
+        forms.append(w + "es")
+    elif w.endswith("s"):
+        # Already plural (peanuts, eggs, oats, ingredients, traces...) -> do NOT append 'es'!
+        if w in ("couscous", "octopus", "citrus", "asparagus", "lotus", "hibiscus"):
+            forms.append(w + "es")
     else:
         forms.append(w + "s")
     return forms
@@ -233,6 +245,9 @@ def build_spelling_vocabulary() -> Dict[str, Any]:
         "organic", "natural", "certified", "pure", "origin", "directions", "use",
     }
     harmless_terms.update(FUNCTION_WORDS)
+    # Never place allergen words (including cocoa/chocolate/duck/goose) in harmless_words
+    harmless_terms -= allergen_single_words
+    harmless_terms -= set(allergen_terms.keys())
 
     # -------------------------------------------------------------------------
     # 4. Frequencies & Bigram Counts from Real Texts
@@ -310,7 +325,8 @@ def build_spelling_vocabulary() -> Dict[str, Any]:
         "milk", "peanut", "peanuts", "wheat", "egg", "eggs", "soy", "soya", "soybean", "soybeans",
         "sesame", "shrimp", "shrimps", "almond", "almonds", "hazelnut", "hazelnuts", "cashew", "cashews",
         "walnut", "walnuts", "pistachio", "pistachios", "gluten", "casein", "lactose", "whey",
-        "mustard", "celery", "fish", "salmon", "tuna", "cod", "barley", "oats", "rye"
+        "mustard", "celery", "fish", "salmon", "tuna", "cod", "barley", "oats", "rye",
+        "cocoa", "cacao", "chocolate", "chocolates", "duck", "goose",
     ]
     for cw in CORE_ALLERGEN_WORDS:
         unigram_counts[cw] = max(unigram_counts[cw], 1000)
@@ -332,7 +348,7 @@ def build_spelling_vocabulary() -> Dict[str, Any]:
             "version": "1.0.0",
             "built_at": datetime.now().isoformat(),
             "sources": {
-                "allergen_kb": "AllerScan name_mapping.json & nlp_parser.py (148 canonical foods + synonyms)",
+                "allergen_kb": f"AllerScan name_mapping.json & nlp_parser.py ({len(kb.all_allergens())} canonical allergens + synonyms)",
                 "additive_warnings": "AllerScan data/additive_warnings.json (34 additive classes)",
                 "open_food_facts": ODBL_CITATION,
                 "label_lexicons": "photo_scanner.py (COMMON_FOODS, ENGLISH_COMMON, LABEL_SAFE_WORDS)",

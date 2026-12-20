@@ -15,6 +15,7 @@ exhaustive allergen database.
 """
 import json
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -23,20 +24,25 @@ BASE_DIR = Path(__file__).parent
 # --------------------------------------------------------------------------
 # Name normalisation
 # --------------------------------------------------------------------------
-# Keys in name_mapping.json that are duplicates / umbrella terms of another key.
+# Keys in name_mapping.json that are duplicates of another key.
 # They are merged so the model sees one level per real allergen.
 MERGE = {
     "dairy": "cow_milk",
     "prawn": "shrimp",
     "walnut": "english_walnut",
     "nectarine": "peach",
-    "crustacean": "shrimp",   # umbrella term; tropomyosin proxy
 }
+
+# Allergens added to the KB in v3 that do not yet have trained rows in v2 model artifacts.
+# Until the owner retrains (see RETRAIN.md), these run in profile_match_only mode.
+PROFILE_MATCH_ONLY_ALLERGENS = frozenset({"cocoa", "duck", "goose"})
 
 
 def term_key(text: str) -> str:
-    """lower-case, drop apostrophes, spaces/hyphens -> underscore."""
-    s = str(text).strip().lower().replace("'", "")
+    """Accent-fold, lower-case, drop apostrophes, spaces/hyphens -> underscore."""
+    s = unicodedata.normalize("NFKD", str(text).strip())
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    s = s.lower().replace("'", "").replace("\u2019", "")
     s = re.sub(r"[\s\-]+", "_", s)
     return re.sub(r"_+", "_", s).strip("_")
 
@@ -53,15 +59,48 @@ def load_name_mapping() -> dict:
 
 @lru_cache(maxsize=1)
 def reverse_map() -> dict:
-    """term_key(any synonym) -> canonical key. Canonical keys always win a collision."""
+    """term_key(any synonym) -> primary canonical key. Canonical keys always win a collision."""
     mapping = load_name_mapping()
     rev = {}
     for canonical, synonyms in mapping.items():
         for s in synonyms:
-            rev.setdefault(term_key(s), canonical)       # first synonym owner wins
+            rev.setdefault(term_key(s), canonical)
     for canonical in mapping:
-        rev[term_key(canonical)] = canonical             # canonical beats synonyms
+        rev[term_key(canonical)] = canonical
     return {k: MERGE.get(v, v) for k, v in rev.items()}
+
+
+@lru_cache(maxsize=1)
+def reverse_map_multi() -> dict:
+    """
+    term_key(any synonym) -> list of ALL canonical owners (Decision 8: over-warn on collisions).
+    If a term_key is itself a canonical key (e.g. 'spelt', 'kamut', 'krill'), return that canonical
+    first; shared synonyms like 'imitation_crab' -> ['crab', 'pollock'], 'marron' -> ['chestnut', 'crayfish'],
+    'feta' -> ['goat_milk', 'sheep_milk'] emit all owners.
+    """
+    mapping = load_name_mapping()
+    canonical_keys = {term_key(c): MERGE.get(c, c) for c in mapping}
+    rev: dict = {}
+    for canonical, synonyms in mapping.items():
+        eff = MERGE.get(canonical, canonical)
+        for s in [canonical, *synonyms]:
+            tk = term_key(s)
+            if not tk:
+                continue
+            owners = rev.setdefault(tk, [])
+            if eff not in owners:
+                owners.append(eff)
+    # If tk is itself a canonical key (e.g. spelt, kamut, triticale, krill), keep canonical alone
+    # so typing/parsing 'spelt' resolves cleanly without silently hijacking to another canonical.
+    for tk, eff in canonical_keys.items():
+        if tk in rev and len(rev[tk]) > 1:
+            rev[tk] = [eff]
+    return rev
+
+
+def get_synonym_collisions() -> dict:
+    """Return all multi-owner synonym collisions {term_key: [owners]} for audit/CI tests."""
+    return {k: sorted(v) for k, v in reverse_map_multi().items() if len(v) > 1}
 
 
 def canonicalize(term: str):
@@ -90,7 +129,7 @@ GROUPS = {
     "legume": ["soybean", "mung_bean", "chickpea", "lupin", "lentil", "pea", "green_bean"],
     "cereal": ["wheat", "barley", "rye", "spelt", "kamut", "triticale", "corn", "sorghum",
                "millet", "oats", "rice", "quinoa"],
-    "meat": ["beef", "pork", "chicken", "lamb", "horse_meat", "turkey", "frog_legs"],
+    "meat": ["beef", "pork", "chicken", "lamb", "horse_meat", "turkey", "duck", "goose", "frog_legs"],
     "milk": ["cow_milk", "sheep_milk", "goat_milk", "buffalo_milk", "yak_milk", "camel_milk",
              "mare_milk", "donkey_milk"],
     "egg": ["chicken_egg"],
@@ -109,10 +148,85 @@ GROUPS = {
     "vegetable": ["tomato", "eggplant", "celery", "cabbage", "lettuce", "onion", "garlic",
                   "asparagus", "carrot", "potato", "parsnip", "parsley", "fennel", "spinach",
                   "bell_pepper"],
-    "other_plant": ["coconut", "palm_oil", "ragweed", "mugwort"],
+    "other_plant": ["coconut", "palm_oil", "cocoa", "ragweed", "mugwort"],
 }
 GROUP_NAMES = sorted(GROUPS)
 _KEY_TO_GROUP = {k: g for g, keys in GROUPS.items() for k in keys}
+
+# Single source of truth for umbrella groups (B-C1, A-H6)
+UMBRELLA_GROUPS = {
+    "fish": list(GROUPS["fish"]),
+    "crustacean": list(GROUPS["crustacean"]),
+    "crustaceans": list(GROUPS["crustacean"]),
+    "mollusc": list(GROUPS["mollusc"]),
+    "molluscs": list(GROUPS["mollusc"]),
+    "mollusk": list(GROUPS["mollusc"]),
+    "mollusks": list(GROUPS["mollusc"]),
+    "shellfish": list(GROUPS["crustacean"]) + list(GROUPS["mollusc"]),
+    "tree_nut": list(GROUPS["tree_nut"]),
+    "tree_nuts": list(GROUPS["tree_nut"]),
+    "nuts": list(GROUPS["tree_nut"]) + ["peanut"],
+    "nut": list(GROUPS["tree_nut"]) + ["peanut"],
+    "seed": list(GROUPS["seed"]),
+    "seeds": list(GROUPS["seed"]),
+    "seafood": list(GROUPS["fish"]) + list(GROUPS["crustacean"]) + list(GROUPS["mollusc"]),
+    "legume": list(GROUPS["legume"]),
+    "legumes": list(GROUPS["legume"]),
+}
+
+UMBRELLA_DISPLAY_NAMES = {
+    "fish": "Fish (any species)",
+    "crustacean": "Crustaceans (any species)",
+    "mollusc": "Molluscs (any species)",
+    "shellfish": "Shellfish (any species)",
+    "tree_nuts": "Tree nuts (unspecified)",
+    "nuts": "Nuts (tree nuts / peanut)",
+    "seeds": "Seeds (unspecified)",
+    "seafood": "Seafood (fish / shellfish)",
+    "legumes": "Legumes / pulses (unspecified)",
+}
+
+# Glossary canonical key normalization (A-H6)
+_GLOSSARY_CANONICAL_ALIASES = {
+    "mustard": ("allergen", "mustard_seed", ["mustard_seed"]),
+    "oat": ("allergen", "oats", ["oats"]),
+    "sulfite": ("additive", "sulfites", ["sulfites"]),
+    "sulfites": ("additive", "sulfites", ["sulfites"]),
+    "sulphite": ("additive", "sulfites", ["sulfites"]),
+    "sulphites": ("additive", "sulfites", ["sulfites"]),
+    "fish": ("group", "fish", list(GROUPS["fish"])),
+    "mollusc": ("group", "mollusc", list(GROUPS["mollusc"])),
+    "molluscs": ("group", "mollusc", list(GROUPS["mollusc"])),
+    "crustacean": ("group", "crustacean", list(GROUPS["crustacean"])),
+    "crustaceans": ("group", "crustacean", list(GROUPS["crustacean"])),
+    "shellfish": ("group", "shellfish", list(GROUPS["crustacean"]) + list(GROUPS["mollusc"])),
+    "tree_nut": ("group", "tree_nuts", list(GROUPS["tree_nut"])),
+    "tree_nuts": ("group", "tree_nuts", list(GROUPS["tree_nut"])),
+    "nut": ("group", "nuts", list(UMBRELLA_GROUPS["nuts"])),
+    "nuts": ("group", "nuts", list(UMBRELLA_GROUPS["nuts"])),
+    "seed": ("group", "seeds", list(GROUPS["seed"])),
+    "seeds": ("group", "seeds", list(GROUPS["seed"])),
+    "seafood": ("group", "seafood", list(GROUPS["fish"]) + list(GROUPS["crustacean"]) + list(GROUPS["mollusc"])),
+}
+
+
+def canonicalize_key(key: str):
+    """
+    Resolve a canonical key from KB or multilingual_glossary.json into:
+      ("allergen", canonical_key, [canonical_key])
+      ("group", group_name, [member_keys...])
+      ("additive", additive_id, [additive_id])
+      or None if unknown.
+    """
+    tk = term_key(key)
+    if not tk or tk == "ingredient_not_allergen":
+        return None
+    if tk in _GLOSSARY_CANONICAL_ALIASES:
+        return _GLOSSARY_CANONICAL_ALIASES[tk]
+    can = canonicalize(tk)
+    if can:
+        return ("allergen", can, [can])
+    return None
 
 
 def group_of(key: str) -> str:
@@ -131,10 +245,13 @@ PROTEIN_COLS = [
 
 _STORAGE = ["cupins", "legumins", "vicilins", "seed_storage_proteins"]
 _GROUP_PROTEINS = {
-    "peanut": ["albumins", "prolamins", "pr10_bet_v1_homologue", "profilin"] + _STORAGE,
-    "tree_nut": ["albumins", "prolamins"] + _STORAGE,
-    "seed": ["albumins", "prolamins"] + _STORAGE,
-    "legume": list(_STORAGE),
+    # A-M6 [RETRAIN]: Protein flags are model features only (cross-reactivity link matrix P
+    # is the single source of truth for clinical relatedness; see docs/relatedness_policy.md).
+    # Refined group defaults remove stereotypes that made unrelated groups share 6-7 identical flags:
+    "peanut": ["albumins", "prolamins", "pr10_bet_v1_homologue"] + _STORAGE,   # Ara h 1/2/3/6/8 (removed generic profilin overlap)
+    "tree_nut": ["albumins", "prolamins"] + _STORAGE,                           # true tree nuts (chestnut overridden below)
+    "seed": ["albumins", "seed_storage_proteins"],                              # seeds distinct from tree nuts (2S albumins + seed storage)
+    "legume": ["vicilins", "legumins"],                                         # legumes distinct from peanut's full 7-flag stereotype
     "cereal": ["prolamins", "albumins"],
     "meat": ["albumins"],
     "milk": ["caseins", "wheys"],
@@ -150,14 +267,18 @@ _GROUP_PROTEINS = {
 _PROTEIN_OVERRIDE = {
     "hazelnut": ["pr10_bet_v1_homologue", "profilin", "albumins", "prolamins"] + _STORAGE,
     "almond": ["pr10_bet_v1_homologue", "prolamins", "legumins", "seed_storage_proteins"],
+    # Chestnut sits in tree_nut by culinary grouping, but clinically carries latex-fruit chitinase/profilin
     "chestnut": ["class_i_chitinase", "profilin"],
     "macadamia_nut": ["vicilins", "legumins", "cupins", "seed_storage_proteins"],
-    "soybean": ["albumins", "pr10_bet_v1_homologue", "profilin"] + _STORAGE,
+    # Soybean: Gly m 4 (PR-10), Gly m 5 (vicilin), Gly m 6 (legumin), Gly m 3 (profilin) — avoids 7-flag peanut stereotype
+    "soybean": ["pr10_bet_v1_homologue", "profilin", "vicilins", "legumins"],
     "mung_bean": ["pr10_bet_v1_homologue"],
     "lupin": ["cupins", "vicilins", "legumins"],
-    "pea": ["albumins"] + _STORAGE,
-    "lentil": ["albumins"] + _STORAGE,
-    "buckwheat": ["albumins", "vicilins", "cupins", "seed_storage_proteins"],
+    "pea": ["albumins", "vicilins", "legumins"],
+    "lentil": ["albumins", "vicilins", "legumins"],
+    # Sesame: Ses i 1/2 (2S albumins), Ses i 3/6/7 (seed storage) + prolamins
+    "sesame_seed": ["albumins", "prolamins", "seed_storage_proteins"],
+    "buckwheat": ["albumins", "vicilins", "seed_storage_proteins"],
     "frog_legs": ["parvalbumins"],
     "anisakis_simplex": ["tropomyosins"],
     "kiwi": ["actinidin_cysteine_protease", "thaumatin_like_protein_pr5",
@@ -178,6 +299,7 @@ _PROTEIN_OVERRIDE = {
     "cabbage": ["prolamins"],
     "mugwort": ["profilin", "prolamins"],
     "coconut": ["legumins", "vicilins", "cupins"],
+    "cocoa": ["vicilins", "albumins", "seed_storage_proteins"],
     "palm_oil": [],
 }
 
@@ -216,7 +338,7 @@ RECORD_WEIGHT = {
     "green_bean": .2,
     "sesame_seed": 2.0, "mustard_seed": .5, "sunflower_seed": .4, "buckwheat": .2,
     "pumpkin_seed": .1, "hemp_seed": .05, "perilla_seed": .05,
-    "beef": 1.0, "pork": .7, "chicken": .6, "lamb": .3, "turkey": .2, "horse_meat": .05,
+    "beef": 1.0, "pork": .7, "chicken": .6, "lamb": .3, "turkey": .2, "duck": .15, "goose": .1, "horse_meat": .05,
     "frog_legs": .02,
     "apple": 1.0, "peach": .95, "kiwi": .9, "banana": .6, "strawberry": .5, "melon": .4,
     "cherry": .3, "pear": .3, "orange": .3, "avocado": .3, "mango": .25, "apricot": .2,
@@ -228,7 +350,7 @@ RECORD_WEIGHT = {
     "asparagus": .1, "parsley": .1, "parsnip": .05, "fennel": .1,
     "dust_mite": .3, "cockroach": .1, "cricket": .15, "mealworm": .1, "silk_moth_larvae": .05,
     "anisakis_simplex": .1,
-    "coconut": .2, "palm_oil": .05, "ragweed": .1, "mugwort": .1,
+    "coconut": .2, "cocoa": .4, "palm_oil": .05, "ragweed": .1, "mugwort": .1,
 }
 
 # latent severity shift per allergen (higher = more severe reactions)
@@ -245,7 +367,7 @@ _PROP_OVERRIDE = {
     "chicken": -0.6, "camel_milk": -0.2, "cricket": 0.5, "mealworm": 0.5, "dust_mite": 0.0,
     "kiwi": -1.0, "banana": -1.3, "avocado": -1.3, "peach": -1.2, "strawberry": -1.4,
     "mango": -1.2, "papaya": -1.2, "pineapple": -1.6, "apple": -1.7, "celery": -1.0,
-    "carrot": -1.5, "tomato": -1.6, "potato": -1.6, "coconut": -0.6, "palm_oil": -0.8,
+    "carrot": -1.5, "tomato": -1.6, "potato": -1.6, "coconut": -0.6, "cocoa": -0.4, "palm_oil": -0.8,
 }
 # probability a reaction was GI-predominant (severity 3 in the app scale)
 _GROUP_GI = {"milk": 0.15, "egg": 0.10, "cereal": 0.10, "legume": 0.08, "meat": 0.30,
@@ -270,20 +392,6 @@ def gi_prob(key: str) -> float:
 def hidden_prob(key: str) -> float:
     return _HIDDEN_OVERRIDE.get(key, _GROUP_HIDDEN.get(group_of(key), 0.06))
 
-
-# co-sensitisation clusters (people allergic to one often react to the others)
-CLUSTERS = [
-    {"peanut", "almond", "english_walnut", "cashew", "hazelnut", "pistachio", "pecan",
-     "brazil_nut", "macadamia_nut", "black_walnut", "lupin", "soybean", "sesame_seed"},
-    {"cow_milk", "goat_milk", "sheep_milk", "chicken_egg", "wheat"},
-    {"shrimp", "crab", "lobster", "crayfish", "krill", "squid", "oyster", "clam", "mussel",
-     "scallop", "octopus", "dust_mite", "cockroach", "cricket", "mealworm"},
-    {"salmon", "tuna", "cod", "tilapia", "trout", "mackerel", "sardine", "anchovy", "herring",
-     "halibut", "haddock", "pollock", "catfish"},
-    {"apple", "peach", "kiwi", "cherry", "pear", "apricot", "plum", "celery", "carrot",
-     "tomato", "banana", "avocado", "melon", "strawberry", "mango", "hazelnut", "almond"},
-    {"beef", "pork", "lamb", "cow_milk"},
-]
 
 # age profile per group: P(age bin | allergen); bins below
 AGE_BINS = [(0, 5), (6, 12), (13, 17), (18, 29), (30, 59), (60, 89)]

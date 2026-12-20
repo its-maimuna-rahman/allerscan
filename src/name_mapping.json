@@ -25,7 +25,9 @@
     "earth_nut",
     "earth_nuts",
     "manila_nut",
-    "manila_nuts"
+    "manila_nuts",
+    "earthnut_oil",
+    "groundnut_oil"
   ],
   "brazil_nut": [
     "brazil_nut",
@@ -101,7 +103,6 @@
     "pistachio_nut",
     "pistachio_nuts",
     "pistacia_vera",
-    "green_almond",
     "green_almonds"
   ],
   "macadamia_nut": [
@@ -166,8 +167,10 @@
     "white_mustard",
     "mustard_greens",
     "sinapis",
-    "brassica",
-    "mustard_bran"
+    "mustard_bran",
+    "brassica_nigra",
+    "brassica_juncea",
+    "brassica_alba"
   ],
   "sunflower_seed": [
     "sunflower_seed",
@@ -179,7 +182,8 @@
     "sunflower_protein",
     "helianthus_annuus",
     "sunflower_kernel",
-    "sunflower_kernels"
+    "sunflower_kernels",
+    "sunflower_lecithin"
   ],
   "pumpkin_seed": [
     "pumpkin_seed",
@@ -240,7 +244,8 @@
     "soy_fiber",
     "glycine_max",
     "shoyo",
-    "kinako"
+    "kinako",
+    "soya_lecithin"
   ],
   "mung_bean": [
     "mung_bean",
@@ -258,8 +263,6 @@
     "bean_sprouts",
     "mung_flour",
     "mung_starch",
-    "glass_noodles",
-    "cellophane_noodles",
     "mungbean",
     "mungbeans"
   ],
@@ -299,7 +302,8 @@
     "almond_protein",
     "blanched_almond",
     "blanched_almonds",
-    "almond_powder"
+    "almond_powder",
+    "green_almond"
   ],
   "beef": [
     "beef",
@@ -320,15 +324,15 @@
     "sirloin",
     "chuck",
     "ribeye",
-    "tenderloin",
     "flank_steak",
     "beef_protein",
     "beef_extract",
-    "gelatin",
     "bovine_serum_albumin",
     "bsa",
     "suet",
-    "tallow"
+    "tallow",
+    "beef_tenderloin",
+    "beef_sausage"
   ],
   "pork": [
     "pork",
@@ -343,7 +347,6 @@
     "pork_fat",
     "pork_protein",
     "pork_rinds",
-    "sausage",
     "salami",
     "pepperoni",
     "chorizo",
@@ -352,11 +355,13 @@
     "sus_scrofa",
     "pork_rind",
     "crackling",
-    "pigskin"
+    "pigskin",
+    "pork_tenderloin",
+    "pork_sausage",
+    "gammon"
   ],
   "chicken": [
     "chicken",
-    "poultry",
     "broiler",
     "hen",
     "rooster",
@@ -381,7 +386,9 @@
     "ovis_aries",
     "lamb_meat",
     "lamb_protein",
-    "lamb_extract"
+    "lamb_extract",
+    "mutton_tallow",
+    "lamb_tallow"
   ],
   "horse_meat": [
     "horse_meat",
@@ -435,13 +442,11 @@
     "creme_fraiche",
     "cheese",
     "curds",
-    "rennet",
     "rennet_casein",
     "yogurt",
     "yoghurt",
     "custard",
     "ice_cream",
-    "pudding",
     "diacetyl",
     "artificial_butter_flavor",
     "hydrolyzed_milk_protein",
@@ -449,7 +454,17 @@
     "recaldent",
     "tagatose",
     "bos_taurus_milk",
-    "bovine_milk"
+    "bovine_milk",
+    "mozzarella",
+    "buttermilk",
+    "curd",
+    "kefir",
+    "quark",
+    "mascarpone",
+    "ricotta",
+    "paneer",
+    "parmesan",
+    "cheddar"
   ],
   "chicken_egg": [
     "egg",
@@ -472,15 +487,13 @@
     "ovomucoid",
     "ovovitellin",
     "lysozyme",
-    "lecithin",
     "egg_lecithin",
     "mayonnaise",
     "meringue",
     "eggnog",
     "egg_noodles",
-    "surimi",
-    "egg_substitutes",
-    "egg_protein"
+    "egg_protein",
+    "albumen"
   ],
   "sheep_milk": [
     "sheep_milk",
@@ -490,7 +503,8 @@
     "sheep_milk_cheese",
     "manchego",
     "pecorino",
-    "roquefort"
+    "roquefort",
+    "feta"
   ],
   "goat_milk": [
     "goat_milk",
@@ -507,10 +521,10 @@
     "buffalo's_milk",
     "bubalus_bubalis_milk",
     "water_buffalo_milk",
-    "mozzarella",
     "mozzarella_di_bufala",
     "buffalo_milk_cheese",
-    "buffalo_milk_powder"
+    "buffalo_milk_powder",
+    "buffalo_mozzarella"
   ],
   "yak_milk": [
     "yak_milk",
@@ -608,8 +622,6 @@
     "black_lentil",
     "black_lentils",
     "lens_culinaris",
-    "dal",
-    "daal",
     "lentil_flour",
     "lentil_protein",
     "puy_lentil",
@@ -647,11 +659,9 @@
     "sweet_chestnut",
     "sweet_chestnuts",
     "castanea",
-    "horse_chestnut",
     "chestnut_flour",
     "chestnut_puree",
     "chestnut_extract",
-    "water_chestnut",
     "marron"
   ],
   "green_bean": [
@@ -718,7 +728,6 @@
     "wheat_germ_oil",
     "wheat_grass",
     "bread_flour",
-    "all_purpose_flour",
     "self_rising_flour",
     "enriched_flour",
     "unbleached_flour",
@@ -729,8 +738,6 @@
     "graham_flour",
     "club_wheat",
     "triticum",
-    "pasta",
-    "noodles",
     "bread_crumbs"
   ],
   "barley": [
@@ -809,9 +816,7 @@
     "masa_harina",
     "corn_bran",
     "corn_protein",
-    "corn_gluten",
-    "dextrose",
-    "maltodextrin"
+    "corn_gluten"
   ],
   "sorghum": [
     "sorghum",
@@ -898,10 +903,10 @@
     "shark_fin",
     "shark_meat",
     "dogfish",
-    "flake",
     "rock_salmon",
     "huss",
-    "rigg"
+    "rigg",
+    "shark_flake"
   ],
   "frog_legs": [
     "frog_legs",
@@ -1102,7 +1107,8 @@
     "smallmouth_bass",
     "black_bass",
     "chilean_sea_bass",
-    "patagonian_toothfish"
+    "patagonian_toothfish",
+    "seabass"
   ],
   "swordfish": [
     "swordfish",
@@ -1153,7 +1159,8 @@
     "turkey_breast",
     "ground_turkey",
     "turkey_protein",
-    "turkey_extract"
+    "turkey_extract",
+    "turkey_ham"
   ],
   "peach": [
     "peach",
@@ -1482,7 +1489,7 @@
     "crab_extract",
     "crab_paste",
     "callinectes_sapidus",
-    "cancer"
+    "cancer_pagurus"
   ],
   "lobster": [
     "lobster",
@@ -1589,8 +1596,6 @@
     "helix",
     "garden_snail",
     "land_snail",
-    "whelk",
-    "whelks",
     "periwinkle",
     "periwinkles",
     "cockle",
@@ -1751,8 +1756,6 @@
     "potatoes",
     "solanum_tuberosum",
     "white_potato",
-    "sweet_potato",
-    "yam",
     "potato_starch",
     "potato_flour",
     "potato_protein",
@@ -1786,9 +1789,7 @@
     "fennel_seeds",
     "fennel_oil",
     "fennel_bulb",
-    "fennel_extract",
-    "anise",
-    "aniseed"
+    "fennel_extract"
   ],
   "spinach": [
     "spinach",
@@ -1900,12 +1901,6 @@
     "korean_perilla",
     "wild_basil"
   ],
-  "crustacean": [
-    "crustacean",
-    "crustaceans",
-    "shellfish",
-    "seafood"
-  ],
   "dairy": [
     "dairy",
     "dairy_product",
@@ -1917,5 +1912,40 @@
     "lactose-containing",
     "milk_derivatives",
     "lacteal"
+  ],
+  "cocoa": [
+    "cocoa",
+    "cacao",
+    "cocoa_powder",
+    "cocoa_mass",
+    "cocoa_liquor",
+    "cocoa_nibs",
+    "cocoa_solids",
+    "cocoa_beans",
+    "cacao_powder",
+    "cacao_nibs",
+    "chocolate",
+    "dark_chocolate",
+    "plain_chocolate",
+    "hot_chocolate",
+    "drinking_chocolate",
+    "chocolate_chips",
+    "chocolate_chunks",
+    "chocolate_powder",
+    "couverture",
+    "choc"
+  ],
+  "duck": [
+    "duck",
+    "duck_meat",
+    "duck_fat",
+    "duck_breast",
+    "peking_duck"
+  ],
+  "goose": [
+    "goose",
+    "goose_meat",
+    "goose_fat",
+    "foie_gras"
   ]
 }

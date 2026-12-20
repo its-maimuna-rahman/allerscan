@@ -18,26 +18,29 @@ Sources & Licences:
 Outputs:
   - data/translation/multilingual_glossary.json
   - data/translation/statement_phrases.json
-  - reports/bengali_review_sheet.md
-  - reports/glossary_coverage_report.md
+  - SQLite reporting store run (`report_type='glossary_coverage_review'`)
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+import sys
 import unicodedata
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+SRC_DIR = BASE_DIR / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 DATA_DIR = BASE_DIR / "data" / "translation"
-REPORT_DIR = BASE_DIR / "reports"
+
+from reporting import fingerprint_files, start_run
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
-REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def normalize_text(text: str) -> str:
@@ -1021,7 +1024,7 @@ def build_multilingual_glossary() -> Tuple[List[Dict[str, Any]], Dict[str, Any]]
     seen: Set[Tuple[str, str]] = set()  # (lang, normalized_term)
 
     # 1. Add Curated Multilingual Allergen Terms
-    today_iso = datetime.utcnow().strftime("%Y-%m-%d")
+    today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     for canonical_key, lang_dict in CURATED_MULTILINGUAL_ALLERGENS.items():
         for lang, terms in lang_dict.items():
             for term in terms:
@@ -1051,22 +1054,25 @@ def build_multilingual_glossary() -> Tuple[List[Dict[str, Any]], Dict[str, Any]]
         with open(off_path, "r", encoding="utf-8") as f:
             off_data = json.load(f)
 
-        # Mapping heuristics from OFF tags to canonical allergen keys
+        # Mapping heuristics from OFF tags to canonical allergen keys (C-M4: do not collapse goat/sheep/buffalo milk or lobster)
         OFF_ALLERGEN_MAP = {
             "en:milk": "cow_milk", "en:cow-s-milk": "cow_milk", "en:dairy": "cow_milk",
+            "en:goat-milk": "goat_milk", "en:goat-s-milk": "goat_milk",
+            "en:sheep-milk": "sheep_milk", "en:sheep-s-milk": "sheep_milk", "en:ewe-s-milk": "sheep_milk",
+            "en:buffalo-milk": "buffalo_milk", "en:water-buffalo-milk": "buffalo_milk",
             "en:peanut": "peanut", "en:peanuts": "peanut",
             "en:wheat": "wheat", "en:spelt": "wheat", "en:gluten": "wheat",
             "en:egg": "chicken_egg", "en:eggs": "chicken_egg", "en:chicken-egg": "chicken_egg",
             "en:soya": "soybean", "en:soy": "soybean", "en:soybean": "soybean",
-            "en:shrimp": "shrimp", "en:prawn": "shrimp", "en:crustacean": "shrimp",
+            "en:shrimp": "shrimp", "en:prawn": "shrimp", "en:lobster": "lobster", "en:crustacean": "crustacean",
             "en:fish": "fish", "en:cod": "cod", "en:salmon": "salmon", "en:tuna": "tuna",
             "en:sesame": "sesame_seed", "en:sesame-seeds": "sesame_seed",
-            "en:mustard": "mustard", "en:mustard-seed": "mustard",
+            "en:mustard": "mustard_seed", "en:mustard-seed": "mustard_seed",
             "en:almond": "almond", "en:cashew": "cashew", "en:hazelnut": "hazelnut",
             "en:walnut": "english_walnut", "en:pistachio": "pistachio",
             "en:celery": "celery", "en:crab": "crab", "en:mollusc": "mollusc",
             "en:lupin": "lupin", "en:sulfite": "sulfite", "en:sulphite": "sulfite",
-            "en:barley": "barley", "en:oat": "oat", "en:rye": "rye",
+            "en:barley": "barley", "en:oat": "oats", "en:rye": "rye",
         }
 
         off_added = 0
@@ -1117,26 +1123,26 @@ def build_multilingual_glossary() -> Tuple[List[Dict[str, Any]], Dict[str, Any]]
         json.dump(STATEMENT_PHRASES, f, ensure_ascii=False, indent=2)
     print(f"Saved statement phrases for {len(STATEMENT_PHRASES)} languages to {phrases_file}")
 
-    # 5. Generate Bengali Review Sheet (Step 3.3)
-    bengali_review_sheet = REPORT_DIR / "bengali_review_sheet.md"
+    # 5. Persist Bengali review rows & language coverage matrix into SQLite reporting store
     bengali_records = [r for r in records if r["language"] == "bn" and r["canonical_key"] != "ingredient_not_allergen"]
-    with open(bengali_review_sheet, "w", encoding="utf-8") as f:
-        f.write("# Bengali Allergen Glossary Native Review Sheet\n\n")
-        f.write(f"**Generated**: {today_iso}\n")
-        f.write("**Reviewer**: Project Owner (Native Bengali Speaker)\n")
-        f.write("**Status**: Curated starter entries marked verified; open for extension.\n\n")
-        f.write("| Bengali Term | English Canonical Allergen | English Food Name | Review Status | Notes |\n")
-        f.write("|---|---|---|---|---|\n")
-        for r in sorted(bengali_records, key=lambda x: (x["canonical_key"], x["term"])):
-            f.write(f"| `{r['term']}` | `{r['canonical_key']}` | {r['canonical_key'].replace('_', ' ').title()} | Verified (Starter) | Native culinary term |\n")
-    print(f"Generated Bengali review sheet at {bengali_review_sheet}")
+    review_items = [
+        {
+            "ordinal": idx,
+            "term": r["term"],
+            "canonical_key": r["canonical_key"],
+            "english_food_name": r["canonical_key"].replace("_", " ").title(),
+            "review_status": "Verified (Starter)",
+            "notes": "Native culinary term",
+        }
+        for idx, r in enumerate(
+            sorted(bengali_records, key=lambda x: (x["canonical_key"], x["term"])),
+            start=1,
+        )
+    ]
 
-    # 6. Generate Glossary Coverage Report (Step 3.6)
-    coverage_report_file = REPORT_DIR / "glossary_coverage_report.md"
     lang_counts = defaultdict(int)
     allergen_counts = defaultdict(int)
     reviewed_counts = defaultdict(int)
-
     for r in records:
         l = r["language"]
         lang_counts[l] += 1
@@ -1145,22 +1151,45 @@ def build_multilingual_glossary() -> Tuple[List[Dict[str, Any]], Dict[str, Any]]
         if r["reviewed"]:
             reviewed_counts[l] += 1
 
-    with open(coverage_report_file, "w", encoding="utf-8") as f:
-        f.write("# AllerScan Multilingual Glossary Coverage Report\n\n")
-        f.write(f"**Date**: {today_iso}\n")
-        f.write(f"**Total Records**: {len(records)}\n\n")
-        f.write("## Language Coverage Matrix\n\n")
-        f.write("| Language Code | Total Terms | Allergen Terms | Harmless Food Terms | Native Reviewed Terms | Share Reviewed | Data Sources & Licences |\n")
-        f.write("|---|---|---|---|---|---|---|\n")
-        for l in sorted(STATEMENT_PHRASES.keys()):
-            tot = lang_counts[l]
-            allg = allergen_counts[l]
-            harm = tot - allg
-            rev = reviewed_counts[l]
-            pct_rev = f"{(rev / tot * 100):.1f}%" if tot else "0.0%"
-            sources = "Native Curated + OFF (ODbL v1.0)" if l == "bn" else "Curated Lexicon + OFF (ODbL v1.0)"
-            f.write(f"| **`{l}`** | {tot} | {allg} | {harm} | {rev} | {pct_rev} | {sources} |\n")
-    print(f"Generated coverage report at {coverage_report_file}")
+    coverage_rows = []
+    for l in sorted(STATEMENT_PHRASES.keys()):
+        tot = lang_counts[l]
+        allg = allergen_counts[l]
+        harm = tot - allg
+        rev = reviewed_counts[l]
+        pct_rev = (rev / tot * 100.0) if tot else 0.0
+        sources = "Native Curated + OFF (ODbL v1.0)" if l == "bn" else "Curated Lexicon + OFF (ODbL v1.0)"
+        coverage_rows.append({
+            "language_code": l,
+            "total_terms": tot,
+            "allergen_terms": allg,
+            "harmless_food_terms": harm,
+            "native_reviewed_terms": rev,
+            "share_reviewed_pct": pct_rev,
+            "sources_and_licences": sources,
+        })
+
+    fp = fingerprint_files([glossary_file, phrases_file])
+    with start_run(
+        "glossary_coverage_review",
+        "tools/build_multilingual_glossary.py",
+        source_fingerprint=fp,
+        metadata={
+            "display_date": today_iso,
+            "languages_count": len(STATEMENT_PHRASES),
+            "bengali_review_rows": len(review_items),
+        },
+    ) as run:
+        run.add_metric(
+            "glossary_build",
+            "summary",
+            "total_records",
+            value_num=float(len(records)),
+            unit="count",
+        )
+        run.write_glossary_coverage_rows(coverage_rows)
+        run.write_glossary_review_items(review_items)
+        print(f"Stored glossary_coverage_review run_id={run.run_id} in SQLite reporting store.")
 
     return records, STATEMENT_PHRASES
 

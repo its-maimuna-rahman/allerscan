@@ -5,23 +5,347 @@
       "contains:",
       "allergens:",
       "composition:",
-      "contents:"
+      "contents:",
+      "allergy advice:"
+    ],
+    "contains": [
+      "contains",
+      "contain",
+      "made with",
+      "ingredients:"
     ],
     "may_contain": [
+      "may contain traces of",
       "may contain",
+      "might contain",
+      "can contain",
       "traces of",
-      "manufactured in a facility",
-      "processed on shared equipment",
-      "made on line"
+      "produced in a facility that processes",
+      "packed in a plant that processes",
+      "lines that also handle",
+      "equipment also used for",
+      "shared equipment",
+      "same facility"
     ],
     "free_from": [
       "free from",
+      "free of",
       "without",
+      "made without",
+      "contains no",
+      "does not contain",
+      "not containing",
       "no added",
+      "never contains",
       "gluten free",
-      "dairy free",
-      "peanut free",
-      "non-contain"
+      "dairy free"
+    ]
+  },
+  "fr": {
+    "headers": [
+      "ingrédients:",
+      "ingredients:",
+      "composition:",
+      "teneur:",
+      "contient:"
+    ],
+    "contains": [
+      "contient",
+      "contenant",
+      "ingrédients:",
+      "élaboré avec"
+    ],
+    "may_contain": [
+      "peut contenir des traces de",
+      "peut contenir des traces d'",
+      "peut contenir",
+      "traces éventuelles de",
+      "traces de",
+      "fabriqué dans un atelier qui utilise",
+      "élaboré dans une usine utilisant",
+      "ligne de production partagée",
+      "équipements partagés"
+    ],
+    "free_from": [
+      "ne contient pas de",
+      "ne contient pas d'",
+      "ne contient pas",
+      "sans traces de",
+      "sans ajout de",
+      "sans",
+      "exempt de",
+      "dépourvu de",
+      "sans gluten",
+      "sans lait"
+    ]
+  },
+  "de": {
+    "headers": [
+      "zutaten:",
+      "inhaltsstoffe:",
+      "zusammensetzung:",
+      "enthält:"
+    ],
+    "contains": [
+      "enthält",
+      "zutaten:",
+      "hergestellt mit"
+    ],
+    "may_contain": [
+      "kann spuren von",
+      "kann spuren enthalten",
+      "enthält spuren von",
+      "spuren von",
+      "kann enthalten",
+      "in einem betrieb hergestellt",
+      "hergestellt in einem betrieb der",
+      "in einem werk hergestellt",
+      "auf derselben anlage verarbeitet"
+    ],
+    "free_from": [
+      "enthält keine",
+      "enthält kein",
+      "frei von",
+      "ohne zusatz von",
+      "ohne",
+      "glutenfrei",
+      "laktosefrei",
+      "milchfrei",
+      "nussfrei"
+    ]
+  },
+  "es": {
+    "headers": [
+      "ingredientes:",
+      "contenido:",
+      "composición:",
+      "contiene:"
+    ],
+    "contains": [
+      "contiene",
+      "ingredientes:",
+      "elaborado con"
+    ],
+    "may_contain": [
+      "puede contener trazas de",
+      "puede contener",
+      "trazas de",
+      "posibles trazas de",
+      "elaborado en una fábrica que procesa",
+      "producido en una línea que procesa",
+      "en instalaciones que procesan",
+      "equipos compartidos"
+    ],
+    "free_from": [
+      "no contiene",
+      "libre de",
+      "exento de",
+      "carente de",
+      "sin trazas de",
+      "sin",
+      "sin gluten",
+      "sin lactosa",
+      "sin leche"
+    ]
+  },
+  "it": {
+    "headers": [
+      "ingredienti:",
+      "composizione:",
+      "contiene:"
+    ],
+    "contains": [
+      "contiene",
+      "ingredienti:",
+      "preparato con"
+    ],
+    "may_contain": [
+      "può contenere tracce di",
+      "puo contenere tracce di",
+      "può contenere",
+      "puo contenere",
+      "tracce di",
+      "prodotto in uno stabilimento che utilizza",
+      "prodotto su linee che lavorano",
+      "stesso stabilimento",
+      "impianti condivisi"
+    ],
+    "free_from": [
+      "non contiene",
+      "privo di",
+      "esente da",
+      "senza tracce di",
+      "senza aggiunta di",
+      "senza",
+      "senza glutine",
+      "senza lattosio",
+      "senza latte"
+    ]
+  },
+  "pt": {
+    "headers": [
+      "ingredientes:",
+      "composição:",
+      "contém:"
+    ],
+    "contains": [
+      "contém",
+      "contem",
+      "ingredientes:",
+      "preparado com"
+    ],
+    "may_contain": [
+      "pode conter vestígios de",
+      "pode conter traços de",
+      "pode conter",
+      "vestígios de",
+      "traços de",
+      "produzido numa fábrica que processa",
+      "fabricado em equipamentos que processam",
+      "mesma linha de produção"
+    ],
+    "free_from": [
+      "não contém",
+      "nao contem",
+      "isento de",
+      "livre de",
+      "sem vestígios de",
+      "sem adição de",
+      "sem",
+      "sem glúten",
+      "sem lactose"
+    ]
+  },
+  "ru": {
+    "headers": [
+      "состав:",
+      "ингредиенты:",
+      "содержит:"
+    ],
+    "contains": [
+      "содержит",
+      "состав:",
+      "приготовлено из"
+    ],
+    "may_contain": [
+      "может содержать следы",
+      "может содержать",
+      "следы",
+      "возможны следы",
+      "произведено на предприятии, использующем",
+      "на том же оборудовании",
+      "на одной линии с",
+      "производится на фабрике"
+    ],
+    "free_from": [
+      "не содержит",
+      "без следов",
+      "без добавления",
+      "без",
+      "отсутствует",
+      "без глютена",
+      "без лактозы",
+      "без молока"
+    ]
+  },
+  "tr": {
+    "headers": [
+      "içindekiler:",
+      "bileşenler:",
+      "içerik:"
+    ],
+    "contains": [
+      "içerir",
+      "içindekiler:",
+      "içermektedir"
+    ],
+    "may_contain": [
+      "eser miktarda içerebilir",
+      "iz miktarda içerebilir",
+      "içerebilir",
+      "icerebilir",
+      "eser miktarda",
+      "aynı hatta üretilmiştir",
+      "aynı tesiste üretilmiştir",
+      "ortak ekipmanda üretilmiştir"
+    ],
+    "free_from": [
+      "içermez",
+      "icermez",
+      "içermemektedir",
+      "katkısız",
+      "glütensiz",
+      "glutensiz",
+      "sütsüz",
+      "laktozsuz",
+      "fıstıksız"
+    ]
+  },
+  "ar": {
+    "headers": [
+      "المكونات:",
+      "المحتويات:",
+      "عناصر:",
+      "مكونات:"
+    ],
+    "contains": [
+      "يحتوي على",
+      "تحتوي على",
+      "المكونات:"
+    ],
+    "may_contain": [
+      "قد يحتوي على آثار من",
+      "قد يحتوي على",
+      "قد يحتوي",
+      "آثار من",
+      "اثار من",
+      "صنع في منشأة تعالج",
+      "يعالج في نفس الخط",
+      "معدات مشتركة"
+    ],
+    "free_from": [
+      "لا يحتوي على",
+      "لا تحتوي على",
+      "خالٍ من",
+      "خالي من",
+      "خال من",
+      "بدون",
+      "من دون",
+      "خالي من الغلوتين",
+      "خالي من الحليب"
+    ]
+  },
+  "ur": {
+    "headers": [
+      "اجزاء:",
+      "اجزائے ترکیبی:",
+      "مشتملات:"
+    ],
+    "contains": [
+      "شامل ہے",
+      "شامل ہیں",
+      "اجزاء:"
+    ],
+    "may_contain": [
+      "کے نشانات ہو سکتے ہیں",
+      "کے اثرات ہو سکتے ہیں",
+      "ہو سکتا ہے",
+      "ہو سکتے ہیں",
+      "شامل ہو سکتا ہے",
+      "ایک ہی فیکٹری میں تیار",
+      "اسی لائن پر تیار",
+      "مشترکہ آلات"
+    ],
+    "free_from": [
+      "نہیں ہے",
+      "نہیں ہیں",
+      "نہیں",
+      "کے بغیر",
+      "بغیر",
+      "سے پاک",
+      "شامل نہیں",
+      "گلوٹن سے پاک",
+      "دودھ کے بغیر"
     ]
   },
   "bn": {
@@ -33,19 +357,28 @@
       "তৈরির উপাদান:",
       "মিশ্রণ:"
     ],
+    "contains": [
+      "আছে",
+      "রয়েছে",
+      "উপকরণ:"
+    ],
     "may_contain": [
+      "উপস্থিতি থাকতে পারে",
+      "চিহ্ন থাকতে পারে",
       "থাকতে পারে",
       "হতে পারে",
-      "চিহ্ন থাকতে পারে",
       "একই কারখানায় উৎপাদিত",
       "একই লাইনে তৈরি",
-      "স্পর্শ থাকতে পারে"
+      "স্পর্শ থাকতে পারে",
+      "কণা থাকতে পারে"
     ],
     "free_from": [
       "মুক্ত",
       "ছাড়া",
       "বিহীন",
       "নেই",
+      "নয়",
+      "অনুপস্থিত",
       "গ্লুটেন মুক্ত",
       "দুধ ছাড়া",
       "চিনাবাদাম মুক্ত"
@@ -56,189 +389,66 @@
       "सामग्री:",
       "घटक:",
       "अवयव:",
-      "संघटक:"
+      "संघटक:",
+      "उपयोग:"
+    ],
+    "contains": [
+      "शामिल है",
+      "होता है",
+      "सामग्री:"
     ],
     "may_contain": [
-      "हो सकता है",
+      "के अंश हो सकते हैं",
       "अंश हो सकते हैं",
+      "हो सकता है",
+      "हो सकते हैं",
       "शामिल हो सकते हैं",
-      "उसी संयंत्र में निर्मित"
+      "उसी संयंत्र में निर्मित",
+      "एक ही कारखाने में",
+      "साझा उपकरण"
     ],
     "free_from": [
-      "मुक्त",
-      "रहित",
+      "के बिना",
       "बिना",
+      "रहित",
+      "मुक्त",
+      "नहीं है",
+      "नहीं",
       "ग्लूटेन मुक्त",
-      "दूध रहित"
+      "दूध रहित",
+      "शामिल नहीं"
     ]
   },
-  "ur": {
+  "th": {
     "headers": [
-      "اجزاء:",
-      "اجزائے ترکیبی:",
-      "مشتملات:"
+      "ส่วนประกอบ:",
+      "ส่วนประกอบสำคัญ:",
+      "ส่วนผสม:"
+    ],
+    "contains": [
+      "มีส่วนผสมของ",
+      "ส่วนประกอบ:",
+      "ประกอบด้วย"
     ],
     "may_contain": [
-      "ہو سکتا ہے",
-      "کے نشانات ہو سکتے ہیں",
-      "ایک ہی فیکٹری میں تیار"
+      "อาจมี",
+      "อาจปนเปื้อน",
+      "ผลิตในโรงงานที่มี",
+      "ผลิตในสายการผลิตเดียวกับ",
+      "ข้อมูลสำหรับผู้แพ้อาหาร: อาจมี",
+      "อาจมีส่วนผสมของ",
+      "ใช้อุปกรณ์ร่วมกับ",
+      "ร่องรอยของ"
     ],
     "free_from": [
-      "سے پاک",
-      "کے بغیر",
-      "گلوٹن سے پاک"
-    ]
-  },
-  "ar": {
-    "headers": [
-      "المكونات:",
-      "المحتويات:",
-      "عناصر:"
-    ],
-    "may_contain": [
-      "قد يحتوي على",
-      "قد يحتوي",
-      "آثار من",
-      "صنع في منشأة",
-      "يعالج في نفس الخط"
-    ],
-    "free_from": [
-      "خالٍ من",
-      "خالي من",
-      "بدون",
-      "خالي من الغلوتين",
-      "خالي من الحليب"
-    ]
-  },
-  "fr": {
-    "headers": [
-      "ingrédients:",
-      "ingredients:",
-      "composition:",
-      "teneur:"
-    ],
-    "may_contain": [
-      "peut contenir",
-      "traces de",
-      "traces éventuelles",
-      "fabriqué dans un atelier qui utilise",
-      "élaboré dans une usine"
-    ],
-    "free_from": [
-      "sans",
-      "dépourvu de",
-      "sans gluten",
-      "sans lait",
-      "exempt de"
-    ]
-  },
-  "de": {
-    "headers": [
-      "zutaten:",
-      "inhaltsstoffe:",
-      "zusammensetzung:"
-    ],
-    "may_contain": [
-      "kann spuren enthalten von",
-      "kann enthalten",
-      "hergestellt in einem betrieb der",
-      "in einem werk hergestellt"
-    ],
-    "free_from": [
-      "ohne",
-      "frei von",
-      "glutenfrei",
-      "laktosefrei"
-    ]
-  },
-  "es": {
-    "headers": [
-      "ingredientes:",
-      "contenido:",
-      "composición:"
-    ],
-    "may_contain": [
-      "puede contener",
-      "trazas de",
-      "elaborado en una fábrica que procesa",
-      "producido en una línea"
-    ],
-    "free_from": [
-      "sin",
-      "libre de",
-      "sin gluten",
-      "sin lactosa",
-      "carente de"
-    ]
-  },
-  "it": {
-    "headers": [
-      "ingredienti:",
-      "composizione:"
-    ],
-    "may_contain": [
-      "può contenere",
-      "tracce di",
-      "prodotto in uno stabilimento che lavora"
-    ],
-    "free_from": [
-      "senza",
-      "privo di",
-      "senza glutine",
-      "senza lattosio"
-    ]
-  },
-  "pt": {
-    "headers": [
-      "ingredientes:",
-      "composição:"
-    ],
-    "may_contain": [
-      "pode conter",
-      "vestígios de",
-      "traços de",
-      "produzido numa fábrica que"
-    ],
-    "free_from": [
-      "sem",
-      "isento de",
-      "sem glúten",
-      "sem lactose"
-    ]
-  },
-  "ru": {
-    "headers": [
-      "состав:",
-      "ингредиенты:"
-    ],
-    "may_contain": [
-      "может содержать следы",
-      "может содержать",
-      "произведено на предприятии, использующем"
-    ],
-    "free_from": [
-      "без",
-      "не содержит",
-      "без глютена",
-      "без лактозы"
-    ]
-  },
-  "tr": {
-    "headers": [
-      "içindekiler:",
-      "bileşenler:",
-      "içerik:"
-    ],
-    "may_contain": [
-      "içerebilir",
-      "eser miktarda içerebilir",
-      "aynı hatta üretilmiştir"
-    ],
-    "free_from": [
-      "içermez",
-      "glütensiz",
-      "sütsüz",
-      "katkısız"
+      "ปราศจาก",
+      "ไม่มี",
+      "ไม่ใส่",
+      "ไม่ผสม",
+      "ไม่เติม",
+      "ปราศจากกลูเตน",
+      "ไม่มีนม",
+      "ไม่มีถั่ว"
     ]
   },
   "zh-CN": {
@@ -248,116 +458,195 @@
       "成分:",
       "主要配料:"
     ],
+    "contains": [
+      "含有",
+      "配料:",
+      "包含"
+    ],
     "may_contain": [
       "可能含有",
+      "含有微量",
+      "微量",
       "此生产线也加工",
       "此工厂也处理",
-      "含有微量"
+      "共用生产线",
+      "同一生产线",
+      "致敏物质提示: 可能含有"
     ],
     "free_from": [
       "不含",
+      "不含有",
+      "无添加",
       "无",
+      "未添加",
+      "零添加",
       "不含麸质",
-      "无乳糖"
+      "无乳糖",
+      "不含牛奶"
     ]
   },
   "zh-TW": {
     "headers": [
       "配料:",
       "成分:",
+      "成份:",
       "原料:"
+    ],
+    "contains": [
+      "含有",
+      "成分:",
+      "包含"
     ],
     "may_contain": [
       "可能含有",
+      "含有微量",
+      "微量",
       "本產品生產製程廠房",
-      "過敏原資訊: 可能含有"
+      "過敏原資訊: 可能含有",
+      "共用生產線",
+      "同一產線",
+      "其設備或生產管線有處理"
     ],
     "free_from": [
       "不含",
+      "不含有",
+      "無添加",
       "無",
-      "無麩質"
+      "未添加",
+      "零添加",
+      "無麩質",
+      "無乳糖",
+      "不含牛奶"
     ]
   },
   "ja": {
     "headers": [
       "原材料名:",
       "原材料:",
-      "原材料名等:"
+      "原材料名等:",
+      "原料:"
+    ],
+    "contains": [
+      "を含む",
+      "含む",
+      "原材料名:"
     ],
     "may_contain": [
       "本品製造工場では",
       "本製品の製造ラインでは",
-      "含まれる可能性があります"
+      "含まれる可能性があります",
+      "コンタミネーション",
+      "同一ラインで製造",
+      "同じ工場で製造",
+      "微量に含まれる可能性",
+      "製造ラインを共有"
     ],
     "free_from": [
       "不使用",
+      "含まない",
+      "含みません",
       "無添加",
       "フリー",
-      "グルテンフリー"
+      "グルテンフリー",
+      "乳不使用",
+      "卵不使用"
     ]
   },
   "ko": {
     "headers": [
       "원재료명:",
       "원재료명 및 함량:",
+      "원재료:",
       "성분:"
+    ],
+    "contains": [
+      "함유",
+      "원재료명:",
+      "포함"
     ],
     "may_contain": [
       "알레르기 유발물질: 같은 제조시설에서",
       "혼입될 수 있습니다",
-      "함유 가능성 있음"
+      "함유 가능성 있음",
+      "같은 제조시설에서 제조",
+      "동일한 제조시설",
+      "혼입 가능성",
+      "미량 함유",
+      "같은 라인에서 생산"
     ],
     "free_from": [
       "무첨가",
       "미함유",
-      "글루텐프리"
-    ]
-  },
-  "th": {
-    "headers": [
-      "ส่วนประกอบ:",
-      "ส่วนประกอบสำคัญ:",
-      "ส่วนผสม:"
-    ],
-    "may_contain": [
-      "อาจมี",
-      "ผลิตในโรงงานที่มี",
-      "ข้อมูลสำหรับผู้แพ้อาหาร: อาจมี"
-    ],
-    "free_from": [
-      "ปราศจาก",
-      "ไม่มี",
-      "ปราศจากกลูเตน"
+      "불포함",
+      "없음",
+      "들어있지 않음",
+      "글루텐프리",
+      "무유당",
+      "우유 없음"
     ]
   },
   "id": {
     "headers": [
       "komposisi:",
+      "bahan:",
       "bahan-bahan:"
     ],
+    "contains": [
+      "mengandung",
+      "komposisi:",
+      "terbuat dari"
+    ],
     "may_contain": [
+      "mungkin mengandung jejak",
+      "mungkin mengandung",
+      "dapat mengandung jejak",
       "dapat mengandung",
-      "diproduksi menggunakan peralatan yang juga memproses"
+      "diproduksi menggunakan peralatan yang juga memproses",
+      "fasilitas yang sama",
+      "lini produksi yang sama",
+      "jejak alergen"
     ],
     "free_from": [
+      "tidak mengandung",
+      "bebas dari",
       "bebas",
       "tanpa",
-      "bebas gluten"
+      "tanpa tambahan",
+      "bebas gluten",
+      "bebas susu",
+      "bebas kacang"
     ]
   },
   "ms": {
     "headers": [
       "ramuan:",
+      "bahan:",
       "bahan-bahan:"
     ],
+    "contains": [
+      "mengandungi",
+      "ramuan:",
+      "diperbuat daripada"
+    ],
     "may_contain": [
+      "kemungkinan mengandungi kesan",
+      "kemungkinan mengandungi",
+      "mungkin mengandungi kesan",
       "mungkin mengandungi",
-      "dihasilkan di kilang yang juga memproses"
+      "dihasilkan di kilang yang juga memproses",
+      "kilang yang sama",
+      "talian pengeluaran yang sama",
+      "peralatan yang sama"
     ],
     "free_from": [
+      "tidak mengandungi",
+      "bebas daripada",
       "bebas",
       "tanpa",
-      "bebas gluten"
+      "tanpa tambahan",
+      "bebas gluten",
+      "bebas susu",
+      "bebas kacang"
     ]
   }
 }

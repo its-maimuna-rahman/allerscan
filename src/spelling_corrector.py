@@ -1,7 +1,7 @@
 """
 Unified Spelling Corrector for AllerScan.
 
-Implements the multi-layer corrector specified in docs/04_spelling_correction.md:
+Implements the multi-layer corrector specified in docs/spelling.md:
   Layer 0: Normalisation and token protection (preserves casing, quotes, E-numbers, units, codes).
   Layer 1: Exact vocabulary lookup (allergen, additive, harmless ingredient & English words).
   Layer 2: Run-together words ("wheatflour" -> "wheat flour") and split words ("whe at" -> "wheat").
@@ -21,6 +21,7 @@ import json
 import logging
 import math
 import re
+import time
 import unicodedata
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
@@ -67,8 +68,13 @@ class SpellingConfig:
     # Prior floor for allergens
     allergen_prior_floor: float = 250.0
 
-    # Max input length to process safely
+    # Max input length & performance caps (A-L2)
     max_input_length: int = 50000
+    max_token_len_correct: int = 40
+    max_token_len_segment: int = 60
+    max_time_ms: float = 200.0
+    max_corrected_tokens: int = 100
+    known_word_freq_floor: int = 10
 
 
 # QWERTY keyboard adjacency map
@@ -145,6 +151,7 @@ class CorrectionResult:
     possible_allergens: List[PossibleAllergen] = field(default_factory=list)
     protected_tokens: List[str] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
+    spelling_skipped: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -154,7 +161,44 @@ class CorrectionResult:
             "possible_allergens": [p.to_dict() for p in self.possible_allergens],
             "protected_tokens": self.protected_tokens,
             "notes": self.notes,
+            "spelling_skipped": self.spelling_skipped,
         }
+
+
+# Words following "barely" that indicate the English adverb rather than a typo for "barley" (A-L3)
+BARELY_ADVERB_FOLLOWERS: Set[str] = {
+    "sweetened", "salted", "any", "visible", "there", "enough", "warm", "cooked",
+    "noticeable", "detectable", "present", "touched", "heated", "ripe", "sweet",
+}
+
+# Common English function/stop words that must never be joined in check_split_pair in typed mode (C-H9)
+SPLIT_PAIR_STOPWORDS: Set[str] = {
+    "a", "be", "to", "on", "or", "so", "in", "of", "at", "by", "as", "no",
+    "is", "it", "us", "we", "he", "me", "an", "do", "go", "if", "my", "up", "e",
+}
+
+# Valid two-part compound allergen halves allowed in check_split_pair (C-H9)
+KNOWN_COMPOUND_HALVES: Set[Tuple[str, str]] = {
+    ("pea", "nut"), ("pea", "nuts"), ("soy", "bean"), ("soy", "beans"),
+    ("chest", "nut"), ("chest", "nuts"), ("hazel", "nut"), ("hazel", "nuts"),
+    ("wal", "nut"), ("wal", "nuts"), ("ground", "nut"), ("ground", "nuts"),
+    ("earth", "nut"), ("earth", "nuts"), ("butter", "milk"), ("shell", "fish"),
+    ("cat", "fish"), ("sword", "fish"), ("cray", "fish"), ("cuttle", "fish"),
+    ("buck", "wheat"), ("chick", "pea"), ("chick", "peas"), ("egg", "plant"),
+}
+
+# Real English/culinary words that must never be rewritten by phonetic/fuzzy guesses (B-H7, A-M9)
+EXTRA_KNOWN_NON_ALLERGENS: Set[str] = {
+    "salvia", "batata", "coasts", "wee", "pier", "collie", "witt", "biff",
+    "coffee", "pesto", "milkshake", "milkshakes", "pancake", "pancakes",
+    "eggplant", "eggplants", "buttermilk", "milkthistle",
+    "pearl", "mild", "bean", "been", "core", "code", "oath",
+}
+
+# Umbrella/group words that must not collapse to a single member in suggest_name (A-M9)
+_UMBRELLA_SKIP_NAME_MODE: Set[str] = {
+    "shellfish", "seafood", "nuts", "tree nuts", "seeds", "legumes", "crustaceans", "molluscs",
+}
 
 
 # -----------------------------------------------------------------------------
@@ -210,6 +254,7 @@ class SpellingCorrector:
         self.unigram_counts: Dict[str, int] = {}
         self.bigram_counts: Dict[str, int] = {}
         self.phonetic_index: Dict[str, Set[str]] = {}
+        self.multilingual_known_words: Set[str] = set()
         self.total_unigrams = 1
         self._load_data()
 
@@ -223,7 +268,7 @@ class SpellingCorrector:
                 from tools.build_spelling_vocab import build_spelling_vocabulary
                 build_spelling_vocabulary()
             except Exception as e:
-                logger.error("Failed to build vocabulary: %e", e)
+                logger.error("Failed to build vocabulary: %s", e)
 
         if vocab_path.exists():
             with open(vocab_path, "r", encoding="utf-8") as f:
@@ -253,6 +298,19 @@ class SpellingCorrector:
         else:
             self.protected_words = {"pearl", "peer", "price", "mild", "sheet", "dish", "barely"}
 
+        # Load single-word multilingual glossary terms for B-H7 known-word guard
+        mg_path = BASE_DIR.parent / "data" / "translation" / "multilingual_glossary.json"
+        if mg_path.exists():
+            try:
+                recs = json.loads(mg_path.read_text(encoding="utf-8"))
+                for r in recs:
+                    term = strip_accents(str(r.get("normalized") or r.get("term") or "")).lower().strip()
+                    if term and " " not in term and term.isalpha() and len(term) >= 3:
+                        self.multilingual_known_words.add(term)
+            except Exception:
+                pass
+        self.multilingual_known_words.update(EXTRA_KNOWN_NON_ALLERGENS)
+
     # -------------------------------------------------------------------------
     # Layer 0: Normalise & Token Filter
     # -------------------------------------------------------------------------
@@ -275,7 +333,9 @@ class SpellingCorrector:
             return True
         if t in self.additive_terms:
             return True
-        if t in self.harmless_words:
+        if t in self.harmless_words or t in EXTRA_KNOWN_NON_ALLERGENS:
+            return True
+        if self.unigram_counts.get(t, 0) >= self.config.known_word_freq_floor:
             return True
         # Check plural / singular inflection
         if t.endswith("s") and (t[:-1] in self.allergen_single_words or t[:-1] in self.harmless_words):
@@ -284,58 +344,94 @@ class SpellingCorrector:
             return True
         return False
 
+    def is_known_real_word(self, core: str) -> bool:
+        """B-H7 known-word guard: true if word is known in English freq dict, protected list, or any supported language."""
+        if not core:
+            return True
+        if core in self.protected_words or core in EXTRA_KNOWN_NON_ALLERGENS:
+            return True
+        if self.unigram_counts.get(core, 0) >= self.config.known_word_freq_floor:
+            return True
+        if core in self.multilingual_known_words:
+            return True
+        return False
+
     # -------------------------------------------------------------------------
     # Layer 2: Run-Together and Split Words
     # -------------------------------------------------------------------------
     def segment_run_together(self, token: str) -> Optional[str]:
-        """Split glued words (e.g. 'wheatflour' -> 'wheat flour')."""
+        """Split glued unknown words (e.g. 'wheatflour' -> 'wheat flour'). Never splits known words (A-M12)."""
         t = strip_accents(token).lower().strip("-'\u2019")
-        if len(t) < 6 or self.is_exact_known(t) or not t.isalpha():
+        if len(t) < 6 or len(t) > self.config.max_token_len_segment or not t.isalpha():
+            return None
+        # Never segment a word already in dictionary, protected list, or exact known (A-M12: milkshake, pancakes)
+        if self.is_exact_known(t) or t in self.protected_words or t in self.unigram_counts or t in EXTRA_KNOWN_NON_ALLERGENS:
             return None
 
-        # Check binary split into known food tokens
-        VALID_SHORT_FOODS = {"pea", "egg", "rye", "soy", "oat", "oil", "nut", "fat"}
         COMMON_FOOD_SUFFIXES = {
             "flour", "butter", "powder", "germ", "bean", "beans", "seed", "seeds",
-            "oil", "milk", "paste", "sauce", "white", "yolk", "protein"
+            "oil", "milk", "paste", "sauce", "white", "yolk", "protein", "cheese", "cake",
         }
+        KNOWN_FOOD_PARTS = self.allergen_single_words | COMMON_FOOD_SUFFIXES | {"cream", "fish", "nut", "nuts", "pea", "soy", "egg", "oat", "rye"}
+
         for i in range(3, len(t) - 2):
             w1, w2 = t[:i], t[i:]
-            v1 = (self.is_exact_known(w1) and (len(w1) >= 3 or w1 in VALID_SHORT_FOODS))
-            v2 = (self.is_exact_known(w2) and (len(w2) >= 3 or w2 in VALID_SHORT_FOODS))
+            if len(w1) < 3 or len(w2) < 3:
+                continue
+            v1 = (w1 in KNOWN_FOOD_PARTS)
+            v2 = (w2 in KNOWN_FOOD_PARTS)
             if v1 and v2:
-                # Casing preservation
-                return f"{token[:i]} {token[i:]}"
+                # Require at least one half to be a known food suffix or both halves to form a sensible food pair
+                if w2 in COMMON_FOOD_SUFFIXES or (w1 in self.allergen_single_words and w2 in self.allergen_single_words):
+                    return f"{token[:i]} {token[i:]}"
             # Check typo in compound prefix (e.g. wheetflour -> wheat flour, whaetgerm -> wheat germ)
             if v2 and w2 in COMMON_FOOD_SUFFIXES and not v1 and len(w1) >= 4:
                 cands1 = self.generate_candidates(w1, mode="typed")
                 if cands1:
                     top_w1 = sorted(cands1, key=lambda c: -self.score_candidate(w1, c))[0]
-                    if self.is_exact_known(top_w1) and Levenshtein.distance(w1, top_w1) <= 1:
+                    if self.is_exact_known(top_w1) and DamerauLevenshtein.distance(w1, top_w1) <= 1:
                         return f"{top_w1} {token[i:]}"
-
-        # SymSpell word segmentation fallback
-        comp = self.symspell.word_segmentation(t)
-        if comp and comp.segmented_string and " " in comp.segmented_string:
-            parts = comp.segmented_string.split()
-            if all(self.is_exact_known(p) and (len(p) >= 3 or p in VALID_SHORT_FOODS) for p in parts):
-                return comp.segmented_string
 
         return None
 
-    def check_split_pair(self, t1: str, t2: str) -> Optional[str]:
-        """Join split words (e.g. 'pea' + 'nut' -> 'peanut', 'whe' + 'at' -> 'wheat', 'l' + 'actose' -> 'lactose')."""
+    def check_split_pair(self, t1: str, t2: str, mode: str = "typed") -> Optional[str]:
+        """
+        Join split words (e.g. 'pea' + 'nut' -> 'peanut', 'whe' + 'at' -> 'wheat', 'l' + 'actose' -> 'lactose').
+        C-H9 & A-L3: Never join common English function words in typed mode (be+ef, to+fu, a+nise, on+ion, or+ange, so+le)
+        and never join 'E' + '102' -> 'e102'.
+        """
         c1 = strip_accents(t1).lower().strip("-'\u2019")
         c2 = strip_accents(t2).lower().strip("-'\u2019")
         if not c1 or not c2:
             return None
+        # A-L3: never join 'E 102' into 'e102'
+        if c1 == "e" and c2.isdigit():
+            return None
+        if not c1.isalpha() or not c2.isalpha():
+            return None
+
         joined = c1 + c2
-        if joined in self.allergen_single_words or joined in self.allergen_terms or joined in self.harmless_words:
-            # Special check: don't accidentally join two valid standalone words unless the combination is a primary allergen
-            if self.is_exact_known(c1) and self.is_exact_known(c2):
-                if joined in self.allergen_single_words:
-                    return joined
-                return None
+        if joined not in self.allergen_single_words and joined not in self.allergen_terms and joined not in self.harmless_words:
+            return None
+
+        # Known compound halves (e.g. 'pea' + 'nut' -> 'peanut') are always allowed
+        if (c1, c2) in KNOWN_COMPOUND_HALVES:
+            return joined
+
+        # C-H9: never join when c1 is a common English function/stop word UNLESS scanned mode AND c2 is not a real word
+        c2_is_real = self.is_exact_known(c2) or c2 in self.protected_words
+        if c1 in SPLIT_PAIR_STOPWORDS:
+            if mode == "scanned" and not c2_is_real and len(c2) >= 3:
+                return joined
+            return None
+
+        # Don't join two valid standalone words unless they're in KNOWN_COMPOUND_HALVES above
+        c1_is_real = self.is_exact_known(c1) or c1 in self.protected_words
+        if c1_is_real and c2_is_real:
+            return None
+
+        # Require at least one side to be an unknown fragment (c1 already checked not a stopword)
+        if not c1_is_real or not c2_is_real:
             return joined
         return None
 
@@ -344,7 +440,8 @@ class SpellingCorrector:
     # -------------------------------------------------------------------------
     def generate_candidates(self, token: str, mode: str = "typed") -> Set[str]:
         core = strip_accents(token).lower().strip("-'\u2019")
-        if not core or len(core) < 2:
+        min_len = self.config.min_token_len_scanned if mode == "scanned" else 3
+        if not core or len(core) < min_len or len(core) > self.config.max_token_len_correct:
             return set()
 
         candidates: Set[str] = set()
@@ -356,12 +453,23 @@ class SpellingCorrector:
             if len(s.term) >= 3:
                 candidates.add(s.term)
 
-        # 2. Phonetic index lookup
-        pkey = compute_phonetic_key(core)
-        if pkey in self.phonetic_index:
-            for p_cand in self.phonetic_index[pkey]:
-                if abs(len(p_cand) - len(core)) <= max_dist:
-                    candidates.add(p_cand)
+        # 2. Phonetic index lookup — B-H7: enforce first-letter, length>=5 & edit-distance limits
+        if len(core) >= 5:
+            pkey = compute_phonetic_key(core)
+            if pkey in self.phonetic_index:
+                allowed_first = {core[0]}
+                if mode == "scanned":
+                    allowed_first |= SCANNER_FIRST_CONFUSIONS.get(core[0], set())
+                phon_max_dist = min(2, self.config.max_edit_distance_long)
+                for p_cand in self.phonetic_index[pkey]:
+                    if len(p_cand) < 5:
+                        continue
+                    if p_cand[0] not in allowed_first:
+                        continue
+                    if abs(len(p_cand) - len(core)) > phon_max_dist:
+                        continue
+                    if DamerauLevenshtein.distance(core, p_cand) <= phon_max_dist:
+                        candidates.add(p_cand)
 
         # 3. Mode-specific transformations
         if mode == "scanned":
@@ -405,6 +513,59 @@ class SpellingCorrector:
     # -------------------------------------------------------------------------
     # Layer 4: Noisy Channel Scoring
     # -------------------------------------------------------------------------
+    def compute_edit_cost(self, w_orig: str, w_cand: str, mode: str = "typed") -> float:
+        """
+        Compute weighted edit cost between w_orig and w_cand.
+        B-L20: Detect adjacent transpositions (e.g. whaet -> wheat) FIRST so
+        cost_transposition (0.7) is reachable and applied.
+        """
+        w_orig = w_orig.lower()
+        w_cand = w_cand.lower()
+        if w_orig == w_cand:
+            return 0.0
+
+        dl_dist = DamerauLevenshtein.distance(w_orig, w_cand)
+        lev_dist = Levenshtein.distance(w_orig, w_cand)
+
+        SCANNER_GLYPH_CONFUSIONS = {
+            ("i", "l"), ("l", "i"), ("1", "l"), ("l", "1"), ("1", "i"), ("i", "1"),
+            ("0", "o"), ("o", "0"), ("5", "s"), ("s", "5"), ("8", "b"), ("b", "8"),
+            ("3", "e"), ("e", "3"), ("c", "e"), ("e", "c"), ("u", "v"), ("v", "u"),
+        }
+
+        # B-L20: Transposition detected FIRST (adjacent letter swap: dl_dist == 1, lev_dist == 2)
+        if dl_dist == 1 and lev_dist == 2 and len(w_orig) == len(w_cand) and sorted(w_orig) == sorted(w_cand):
+            return self.config.cost_transposition
+
+        if lev_dist == 1:
+            if mode == "scanned":
+                is_scanner_confusion = False
+                if len(w_orig) == len(w_cand):
+                    for c1, c2 in zip(w_orig, w_cand):
+                        if c1 != c2:
+                            if (c1, c2) in SCANNER_GLYPH_CONFUSIONS or (c1 in SCANNER_DIGIT_MAP and c2 in SCANNER_DIGIT_MAP[c1]):
+                                is_scanner_confusion = True
+                            break
+                return self.config.cost_scanner_confusion if is_scanner_confusion else self.config.cost_base_edit
+            elif mode == "typed":
+                if len(w_orig) == len(w_cand):
+                    is_neighbor = False
+                    for c1, c2 in zip(w_orig, w_cand):
+                        if c1 != c2:
+                            if c2 in KEYBOARD_NEIGHBORS.get(c1, set()):
+                                is_neighbor = True
+                            break
+                    return self.config.cost_adjacent_key if is_neighbor else self.config.cost_base_edit
+                elif abs(len(w_orig) - len(w_cand)) == 1:
+                    return self.config.cost_double_dropped
+                return self.config.cost_base_edit
+            return self.config.cost_base_edit
+
+        if mode == "scanned":
+            has_scanner_pat = any(p[0] in w_orig for p in SCANNER_PATTERN_SUBS)
+            return self.config.cost_scanner_confusion if has_scanner_pat else dl_dist * self.config.cost_base_edit
+        return dl_dist * self.config.cost_base_edit
+
     def score_candidate(
         self,
         token: str,
@@ -427,63 +588,18 @@ class SpellingCorrector:
             freq = max(freq, self.config.allergen_prior_floor)
         prior_score = math.log10(max(10, freq)) / 4.0  # ~0.25 to 1.0
 
-        # 2. Error Model: Weighted edit distance
-        dist = Levenshtein.distance(w_orig, w_cand)
-        edit_cost = 0.0
+        # 2. Error Model: Weighted edit distance (with transposition check first, B-L20)
+        edit_cost = self.compute_edit_cost(w_orig, w_cand, mode=mode)
 
-        SCANNER_GLYPH_CONFUSIONS = {
-            ("i", "l"), ("l", "i"), ("1", "l"), ("l", "1"), ("1", "i"), ("i", "1"),
-            ("0", "o"), ("o", "0"), ("5", "s"), ("s", "5"), ("8", "b"), ("b", "8"),
-            ("3", "e"), ("e", "3"), ("c", "e"), ("e", "c"), ("u", "v"), ("v", "u"),
-        }
-
-        if dist == 0:
-            edit_cost = 0.0
-        elif dist == 1:
-            if mode == "scanned":
-                # Check OCR digit or glyph confusion
-                is_scanner_confusion = False
-                if len(w_orig) == len(w_cand):
-                    for c1, c2 in zip(w_orig, w_cand):
-                        if c1 != c2:
-                            if (c1, c2) in SCANNER_GLYPH_CONFUSIONS or (c1 in SCANNER_DIGIT_MAP and c2 in SCANNER_DIGIT_MAP[c1]):
-                                is_scanner_confusion = True
-                            break
-                if is_scanner_confusion:
-                    edit_cost = self.config.cost_scanner_confusion
-                else:
-                    edit_cost = self.config.cost_base_edit
-            elif mode == "typed":
-                # Check adjacent QWERTY key
-                if len(w_orig) == len(w_cand):
-                    is_neighbor = False
-                    for c1, c2 in zip(w_orig, w_cand):
-                        if c1 != c2:
-                            if c2 in KEYBOARD_NEIGHBORS.get(c1, set()):
-                                is_neighbor = True
-                            break
-                    edit_cost = self.config.cost_adjacent_key if is_neighbor else self.config.cost_base_edit
-                # Check transposition (e.g. whaet -> wheat, mlik -> milk)
-                elif sorted(w_orig) == sorted(w_cand) and len(w_orig) == len(w_cand):
-                    edit_cost = self.config.cost_transposition
-                # Check doubled or dropped letter (shrimpp -> shrimp, peenut -> peanut)
-                elif abs(len(w_orig) - len(w_cand)) == 1:
-                    edit_cost = self.config.cost_double_dropped
-                else:
-                    edit_cost = self.config.cost_base_edit
-            else:
-                edit_cost = self.config.cost_base_edit
-        else:
-            # Check scanner patterns in scanned mode (rn -> m, vv -> w, cl -> d)
-            if mode == "scanned":
-                has_scanner_pat = any(p[0] in w_orig for p in SCANNER_PATTERN_SUBS)
-                edit_cost = self.config.cost_scanner_confusion if has_scanner_pat else dist * self.config.cost_base_edit
-            else:
-                edit_cost = dist * self.config.cost_base_edit
-
-        # Phonetic bonus if phonetic keys match
+        # Phonetic bonus if phonetic keys match AND same first letter within strict edit distance
         phonetic_bonus = 1.0
-        if compute_phonetic_key(w_orig) == compute_phonetic_key(w_cand):
+        dl_dist = DamerauLevenshtein.distance(w_orig, w_cand)
+        phon_ok = (
+            compute_phonetic_key(w_orig) == compute_phonetic_key(w_cand)
+            and w_orig[:1] == w_cand[:1]
+            and ((len(w_orig) == 4 and dl_dist == 1) or (len(w_orig) >= 5 and dl_dist <= 2))
+        )
+        if phon_ok:
             edit_cost = min(edit_cost, self.config.cost_phonetic_swap)
             phonetic_bonus = 1.08
 
@@ -523,18 +639,37 @@ class SpellingCorrector:
         """
         core = strip_accents(token).lower().strip("-'\u2019")
 
+        # A-L3: 2-letter words never auto-correct in typed OR scanned mode
+        min_len = self.config.min_token_len_scanned if mode == "scanned" else 3
+        if len(core) < min_len:
+            return None, None, False
+
+        # A-L2: per-token length cap (skip correction if > 40, allow segmentation only if <= 60)
+        if len(core) > self.config.max_token_len_correct:
+            if len(core) <= self.config.max_token_len_segment:
+                glued = self.segment_run_together(token)
+                if glued and glued.lower() != token.lower():
+                    return glued, None, False
+            return None, None, False
+
         # 1. Protected words: Never correct into an allergen
         if core in self.protected_words:
-            # Special case for "barely": stays barely, but in ingredient context flags possible barley
+            # A-L3: "barely" suppressed when followed by adverbial followers ("barely sweetened", etc.)
             if core == "barely" and in_ingredient_context:
-                possible = PossibleAllergen(
-                    original_token=token,
-                    candidate_allergen="barley",
-                    canonical_key="barley",
-                    confidence=0.75,
-                    reason="protected_word_context"
-                )
-                return None, possible, True
+                nxt = (context_next or "").lower().strip(".,;:!?")
+                if nxt not in BARELY_ADVERB_FOLLOWERS:
+                    possible = PossibleAllergen(
+                        original_token=token,
+                        candidate_allergen="barley",
+                        canonical_key="barley",
+                        confidence=0.75,
+                        reason="protected_word_context"
+                    )
+                    return None, possible, True
+            return None, None, True
+
+        # B-H7: Known-word guard (English freq dict / multilingual glossary / real non-allergen words)
+        if self.is_known_real_word(core):
             return None, None, True
 
         # 2. Check run-together words
@@ -681,11 +816,18 @@ class SpellingCorrector:
         matches = list(token_pattern.finditer(text))
 
         # Check for split words (e.g. 'pea nut' -> 'peanut', 'whe at' -> 'wheat', 'l actose' -> 'lactose')
-        # We do a pass over consecutive token pairs
+        t0 = time.perf_counter()
+        budget_s = self.config.max_time_ms / 1000.0
+        spelling_skipped = False
         i = 0
         modifications: List[Tuple[int, int, str]] = []  # (start, end, replacement)
 
         while i < len(matches):
+            # A-L2: total time budget & max corrected tokens guard
+            if (time.perf_counter() - t0) > budget_s or len(corrections) >= self.config.max_corrected_tokens:
+                spelling_skipped = True
+                break
+
             m1 = matches[i]
             t1 = m1.group(0)
 
@@ -693,10 +835,9 @@ class SpellingCorrector:
             if i + 1 < len(matches):
                 m2 = matches[i + 1]
                 t2 = m2.group(0)
-                # Only if tokens are separated solely by spaces
                 gap = text[m1.end():m2.start()]
                 if gap.strip() == "":
-                    joined = self.check_split_pair(t1, t2)
+                    joined = self.check_split_pair(t1, t2, mode=mode)
                     if joined:
                         rep = match_case(t1, joined)
                         modifications.append((m1.start(), m2.end(), rep))
@@ -717,25 +858,72 @@ class SpellingCorrector:
             # Layer 0 & 1: Protected or exact known?
             if self.is_protected_token(t1):
                 protected_found.append(t1)
-                # Special check for barely
                 if t1.lower() == "barely":
-                    possible_allergens.append(PossibleAllergen(
-                        original_token=t1,
-                        candidate_allergen="barley",
-                        canonical_key="barley",
-                        confidence=0.75,
-                        reason="protected_word_context"
-                    ))
+                    nxt_tok = matches[i + 1].group(0).lower() if i + 1 < len(matches) else ""
+                    if nxt_tok not in BARELY_ADVERB_FOLLOWERS:
+                        possible_allergens.append(PossibleAllergen(
+                            original_token=t1,
+                            candidate_allergen="barley",
+                            canonical_key="barley",
+                            confidence=0.75,
+                            reason="protected_word_context"
+                        ))
                 i += 1
                 continue
 
             if self.is_exact_known(t1):
+                # A-M12: if accented form of a known English allergen (e.g. 'péanut', 'whéat'), keep/fold cleanly
                 i += 1
                 continue
 
             # Context tokens
             prev_tok = matches[i - 1].group(0) if i > 0 else None
             next_tok = matches[i + 1].group(0) if i + 1 < len(matches) else None
+
+            # C-H5: Hyphenated tokens (e.g. whaet-flour, mlik-powder, soy-lecitin, peenut-oil)
+            # Split on '-', spell-check each alphabetic sub-token independently, never alter '-free'
+            if "-" in t1 and len(t1) <= self.config.max_token_len_correct:
+                sub_parts = t1.split("-")
+                if len(sub_parts) >= 2 and sub_parts[-1].lower() != "free" and all(p.isalpha() for p in sub_parts if p):
+                    new_parts = []
+                    changed_any = False
+                    for sp_idx, sp in enumerate(sub_parts):
+                        if not sp or sp.lower() == "free" or self.is_protected_token(sp) or self.is_exact_known(sp):
+                            new_parts.append(sp)
+                            continue
+                        sp_prev = sub_parts[sp_idx - 1] if sp_idx > 0 else prev_tok
+                        sp_next = sub_parts[sp_idx + 1] if sp_idx + 1 < len(sub_parts) else next_tok
+                        sp_fix, sp_poss, _ = self.decide_token(
+                            sp, mode=mode, context_prev=sp_prev, context_next=sp_next, in_ingredient_context=True
+                        )
+                        if sp_poss:
+                            possible_allergens.append(sp_poss)
+                        if sp_fix and sp_fix.lower() != sp.lower():
+                            new_parts.append(sp_fix)
+                            changed_any = True
+                        else:
+                            new_parts.append(sp)
+                    if changed_any:
+                        rejoined = "-".join(new_parts)
+                        modifications.append((m1.start(), m1.end(), rejoined))
+                        can_all = None
+                        for np_part in new_parts:
+                            np_low = np_part.lower()
+                            if np_low in self.allergen_single_words or np_low in self.allergen_terms:
+                                can_all = self._resolve_canonical(np_low)
+                                break
+                        corrections.append(CorrectionItem(
+                            original=t1,
+                            corrected=rejoined,
+                            kind="typo_fix",
+                            confidence=0.85,
+                            start_pos=m1.start(),
+                            end_pos=m1.end(),
+                            canonical_allergen=can_all,
+                            is_allergen=bool(can_all),
+                        ))
+                    i += 1
+                    continue
 
             # Layer 5: Decide token
             fixed, possible, was_prot = self.decide_token(
@@ -773,24 +961,33 @@ class SpellingCorrector:
 
         corrected_text = "".join(result_chars)
 
+        notes = ["Spelling check time or token budget exceeded; remaining text left unchanged."] if spelling_skipped else []
         return CorrectionResult(
             original_text=text,
             corrected_text=corrected_text,
             corrections=corrections,
             possible_allergens=possible_allergens,
             protected_tokens=protected_found,
+            notes=notes,
+            spelling_skipped=spelling_skipped,
         )
 
     # -------------------------------------------------------------------------
     # Public API: suggest_name (Task 2 Name Mode)
     # -------------------------------------------------------------------------
-    def suggest_name(self, term: str, max_suggestions: int = 3) -> List[Dict[str, Any]]:
+    def suggest_name(self, term: Any, max_suggestions: int = 3) -> List[Dict[str, Any]]:
         """
         Conservative fuzzy suggestion for single allergen names in Task 2.
         Never auto-applies. Returns up to max_suggestions ranked candidates.
         """
+        if not isinstance(term, str) or not term.strip():
+            return []
         core = strip_accents(term).lower().strip("-'\u2019")
-        if len(core) < self.config.min_token_len:
+        # A-M9: strict 4-letter floor for fuzzy profile suggestions
+        if len(core) < max(4, self.config.min_token_len) or len(core) > self.config.max_token_len_correct:
+            return []
+        # A-M9 / B-H7: never suggest allergens for protected words or known non-allergen words
+        if core in self.protected_words or core in EXTRA_KNOWN_NON_ALLERGENS or self.is_known_real_word(core):
             return []
 
         candidates = self.generate_candidates(core, mode="name")
@@ -800,6 +997,9 @@ class SpellingCorrector:
         ALLOWED_FIRST_PAIRS = {("c", "k"), ("k", "c"), ("s", "c"), ("c", "s"), ("f", "p"), ("p", "f")}
 
         for cand in candidates:
+            # A-M9: never collapse umbrella/group words (like shellfish -> shrimp)
+            if cand in _UMBRELLA_SKIP_NAME_MODE:
+                continue
             # Name mode only suggests allergen words or additive terms
             is_all = (cand in self.allergen_single_words or cand in self.allergen_terms)
             if not is_all and cand not in self.additive_terms:

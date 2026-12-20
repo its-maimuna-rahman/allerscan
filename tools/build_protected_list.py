@@ -12,13 +12,18 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Dict, List, Set, Tuple
 from rapidfuzz.distance import Levenshtein
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+SRC_DIR = BASE_DIR / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 DATA_DIR = BASE_DIR / "data" / "spelling"
-REPORT_DIR = BASE_DIR / "reports"
+
+from reporting import fingerprint_files, start_run
 
 
 # Well-known confusable pairs explicitly cited in Step 4 & Step 9 specifications:
@@ -60,7 +65,6 @@ def load_english_words() -> Set[str]:
 def build_protected_words_and_report():
     print("Generating Confusable Pairs and Protected Words list...")
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Load vocabulary
     vocab_path = DATA_DIR / "spelling_vocab.json"
@@ -128,24 +132,7 @@ def build_protected_words_and_report():
         json.dump(sorted(protected_words), f, indent=2)
     print(f"Saved {len(protected_words)} protected words to {protected_path}")
 
-    # 4. Generate Confusable Pairs Report
-    report_path = REPORT_DIR / "spelling_confusable_pairs.md"
-    lines = []
-    lines.append("# AllerScan Confusable Pairs and Protected Words Report")
-    lines.append("")
-    lines.append("Generated as required by Step 4 of `04_spelling_correction.md`.")
-    lines.append("")
-    lines.append("## 1. Safety Rule")
-    lines.append("> **Rule 1**: A real, correctly spelled non-allergen word must **never** be rewritten into an allergen.")
-    lines.append("> Tokens on the **Protected List** are immune to fuzzy allergen substitution across all modes.")
-    lines.append("")
-    lines.append(f"**Total Protected Words in Knowledge Base**: {len(protected_words)}")
-    lines.append("")
-    lines.append("## 2. Key Confusable Pairs within Edit Distance 1-2")
-    lines.append("")
-    lines.append("| Allergen Word | Real English Word | Distance | Protection Status | Note / Spec Reference |")
-    lines.append("|---|---|---|---|---|")
-
+    # 4. Persist Confusable Pairs Report into SQLite reporting store
     spec_highlights = [
         ("pear", "pearl", 1, "PROTECTED", "Pear / Pearl (jewel / barley)"),
         ("pear", "peer", 1, "PROTECTED", "Pear / Peer"),
@@ -166,29 +153,52 @@ def build_protected_words_and_report():
         ("barley", "barely", 2, "PROTECTED + POSSIBLE", "Misspelling 'barely' stays barely; flagged as possible barley in label"),
     ]
 
-    for all_w, eng_w, dist, status, note in spec_highlights:
-        lines.append(f"| `{all_w}` | `{eng_w}` | {dist} | **{status}** | {note} |")
+    db_rows = [
+        {
+            "section": "spec_highlight",
+            "ordinal": idx,
+            "allergen_word": all_w,
+            "confusable_word": eng_w,
+            "edit_distance": dist,
+            "category": None,
+            "protection_status": status,
+            "note": note,
+        }
+        for idx, (all_w, eng_w, dist, status, note) in enumerate(spec_highlights, start=1)
+    ]
 
-    # Add sample pairs from automated scan
-    lines.append("")
-    lines.append("### Automated Confusable Sample (Representative Target Allergens)")
-    lines.append("")
-    lines.append("| Allergen Target | Confusable English Token | Distance | Category |")
-    lines.append("|---|---|---|---|")
-    for all_w, eng_w, dist, kind in confusable_report_pairs[:60]:
-        lines.append(f"| `{all_w}` | `{eng_w}` | {dist} | {kind} |")
+    sorted_automated = sorted(confusable_report_pairs, key=lambda item: (item[0], item[2], item[1]))[:60]
+    for idx, (all_w, eng_w, dist, kind) in enumerate(sorted_automated, start=1):
+        db_rows.append({
+            "section": "automated_sample",
+            "ordinal": idx,
+            "allergen_word": all_w,
+            "confusable_word": eng_w,
+            "edit_distance": dist,
+            "category": kind,
+            "protection_status": None,
+            "note": None,
+        })
 
-    lines.append("")
-    lines.append("## 3. Ambiguous and Exact-Inflection Rules")
-    lines.append("- `oat` vs `oats`: Handled by exact inflection, never fuzzy mapping.")
-    lines.append("- `pea` vs `peas`: Handled by exact inflection.")
-    lines.append("- Words treated as ambiguous by parser (`sole`, `date`, `perch`, `bass`, `ray`, `rays`) are preserved without single-token allergen forcing.")
-    lines.append("- `barely`: Never rewritten to `barley`. If found in ingredient context, flagged as possible barley.")
-
-    report_content = "\n".join(lines) + "\n"
-    with open(report_path, "w", encoding="utf-8") as f:
-        f.write(report_content)
-    print(f"Confusable pairs report saved to {report_path}")
+    fp = fingerprint_files([vocab_path, protected_path])
+    with start_run(
+        "spelling_confusable_pairs",
+        "tools/build_protected_list.py",
+        source_fingerprint=fp,
+        metadata={
+            "spec_highlight_count": len(spec_highlights),
+            "automated_sample_count": len(sorted_automated),
+        },
+    ) as run:
+        run.add_metric(
+            "spelling_confusable_pairs",
+            "summary",
+            "protected_word_count",
+            value_num=float(len(protected_words)),
+            unit="count",
+        )
+        run.write_spelling_confusable_pairs(db_rows)
+        print(f"Stored spelling_confusable_pairs run_id={run.run_id} in SQLite reporting store.")
 
 
 if __name__ == "__main__":

@@ -65,8 +65,8 @@ def test_normalisation_native_digits():
     assert normalize_multilingual_text("ই১০২") == "E102"
     # Devanagari (०-९) -> (0-9)
     assert normalize_multilingual_text("दूध २५० मिली, चीनी १०%") == "दूध 250 मिली, चीनी 10%"
-    # Arabic-Indic (٠-٩) -> (0-9)
-    assert normalize_multilingual_text("حليب ١٠٠ مل، سكر ٥٪") == "حليب 100 مل, سكر 5٪"
+    # Arabic-Indic (٠-٩) -> (0-9) and Arabic percent (٪) -> (%) (A-M13)
+    assert normalize_multilingual_text("حليب ١٠٠ مل، سكر ٥٪") == "حليب 100 مل, سكر 5%"
 
 
 def test_normalisation_native_punctuation():
@@ -278,10 +278,13 @@ def test_product_database_accepts_non_latin_products():
 # 9. Multilingual Reader Manager & Script-Aware Readability
 # -----------------------------------------------------------------------------
 def test_multilingual_reader_manager_caching():
-    mgr = MultilingualReaderManager(max_readers=2)
-    assert mgr.max_readers == 2
-    reader = mgr.get_reader("en")
-    assert reader is not None
+    pytest.importorskip("easyocr", reason="EasyOCR is not installed; run python tools/check_env.py")
+    mgr = MultilingualReaderManager(max_readers=5)
+    assert mgr.max_readers == 5
+    r1 = mgr.get_reader("en")
+    assert r1 is not None and mgr.misses == 1 and mgr.hits == 0
+    r2 = mgr.get_reader("en")
+    assert r2 is r1 and mgr.misses == 1 and mgr.hits == 1
     assert "en" in mgr._cache
 
 

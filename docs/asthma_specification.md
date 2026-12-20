@@ -2,8 +2,7 @@
 
 **Document Version:** 1.0.0  
 **Status:** Approved Specification / Implementation Contract  
-**Location:** `allerscan_4/docs/asthma_specification.md`  
-**Target Audience:** AllerScan ML engineers, software developers, and clinical reviewers  
+**Audience:** AllerScan ML engineers, software developers, and clinical reviewers  
 
 ---
 
@@ -44,19 +43,19 @@ Specific food allergies correlate strongly with asthma diagnosis:
 
 | Primary Food Allergen | Multiplier / Odds Ratio on Asthma Prevalence | Published Source |
 |---|---|---|
-| **Egg Allergy** | Odds Ratio ~ 2.0 (Prevalence multiplier: +12% abs or 1.35x rel) | Pediatrics cohort, PMC3070157 |
-| **Peanut Allergy** | Odds Ratio ~ 1.8 – 1.9 (Prevalence multiplier: +10% abs or 1.30x rel) | Boston study summary (mdedge.com) & PMC3070157 |
-| **Tree Nut Allergy** | Odds Ratio ~ 1.9 – 2.0 (Prevalence multiplier: +11% abs or 1.32x rel) | Boston study summary & PMC3070157 |
-| **Other Allergens (Milk, Fish, etc.)** | Baseline (no allergen boost) | Reference group |
+| **Egg Allergy** | Odds Ratio ~ 2.0 (generator additive shift: `+0.07` on `egg`, `peanut`, `tree_nut`) | Pediatrics cohort, PMC3070157 |
+| **Peanut Allergy** | Odds Ratio ~ 1.8 – 1.9 (generator additive shift: `+0.07`) | Boston study summary (mdedge.com) & PMC3070157 |
+| **Tree Nut Allergy** | Odds Ratio ~ 1.9 – 2.0 (generator additive shift: `+0.07`) | Boston study summary & PMC3070157 |
+| **Other Allergens (Milk, Fish, etc.)** | Baseline (`+0.00` additive shift) | Reference group |
 
 ### 2.3 Sex and Atopic March Interactions
 
 | Factor | Relationship | Epidemiological Source |
 |---|---|---|
-| **Sex (Childhood < 18)** | Boys have higher asthma odds (multiplier 1.12x vs girls) | GINA Guidelines; Almqvist et al. 2008 / Postma 2007 (childhood male preponderance) |
-| **Sex (Adulthood >= 18)** | Women have higher asthma odds (multiplier 1.15x vs men) | Postma 2007; GINA adult female preponderance |
-| **Eczema Comorbidity** | Eczema increases asthma probability by +8% to +10% absolute | Atopic march paradigm (PMC3070157, Gupta 2018) |
-| **Family History** | Presence of asthma increases family history odds by ~1.3x | Standard genetic atopic clustering `[ASSUMED 1.3x]` |
+| **Sex (Childhood < 18)** | Boys multiplier `1.08`, girls multiplier `0.92` (`sex_mult` in `generate_dataset.py`) | GINA Guidelines; Almqvist et al. 2008 / Postma 2007 |
+| **Sex (Adulthood >= 18)** | Women multiplier `1.08`, men multiplier `0.92` (`sex_mult` in `generate_dataset.py`) | Postma 2007; GINA adult female preponderance |
+| **Eczema Comorbidity** | Eczema increases asthma probability by `+0.08` (`0.08 * eczema`) | Atopic march paradigm (PMC3070157, Gupta 2018) |
+| **Family History** | Presence of asthma adds `+0.10` to family history probability (`0.34 + 0.12*eczema + 0.10*(asthma>0)`) | Standard genetic atopic clustering `[ASSUMED]` |
 
 ---
 
@@ -80,22 +79,22 @@ The effect of asthma on food allergy reaction severity is modest, clinically mea
 
 ### 4.1 Target Relative Risk & Odds Ratio Targets for Severe Food Reactions (Level 3)
 
-| Asthma Level | Target Relative Risk (vs Level 0) | Calibrated Latent Shift | Published Source / Evidence Base |
+| Asthma Level | Target Relative Risk (vs Level 0) | Calibrated Latent Shift (`generate_dataset.py`) | Published Source / Evidence Base |
 |---|---|---|---|
 | **Level 0 (None)** | 1.00 (Reference) | `0.00` | Baseline |
-| **Level 1 (Mild)** | **1.10 – 1.40** | `+0.18` `[ASSUMED calibrated]` | Pooled OR 1.28 (95% CI 1.03–1.59), Eur Ann Allergy Clin Immunol 2024 |
-| **Level 2 (Moderate)** | **1.35 – 2.00** | `+0.42` `[ASSUMED calibrated]` | Tejedor-Alonso meta-analysis OR 1.89 (95% CI 1.26–2.83), cited in PMC12322906 |
-| **Level 3 (Severe)** | **2.00 – 3.50** | `+0.75` `[ASSUMED calibrated]` | French Allergy-Vigilance Network OR 3.41 (95% CI 1.56–7.44) for near-fatal anaphylaxis (CEA 2025) |
+| **Level 1 (Mild)** | **1.05 – 1.45** | `+0.07` `[ASSUMED calibrated]` | Pooled OR 1.28 (95% CI 1.03–1.59), Eur Ann Allergy Clin Immunol 2024 |
+| **Level 2 (Moderate)** | **1.30 – 2.00** | `+0.16` `[ASSUMED calibrated]` | Tejedor-Alonso meta-analysis OR 1.89 (95% CI 1.26–2.83), cited in PMC12322906 |
+| **Level 3 (Severe)** | **1.70 – 3.50** | `+0.32` `[ASSUMED calibrated]` | French Allergy-Vigilance Network OR 3.41 (95% CI 1.56–7.44) for near-fatal anaphylaxis (CEA 2025) |
 
-*Nut Interaction Shift:* An additional modest increment is applied for peanut/tree-nut/seed allergens: `[0.0, 0.08, 0.16, 0.28]` for levels 0, 1, 2, 3 `[ASSUMED]`.
+*Nut Interaction Shift (`nut_effect` in `generate_dataset.py`):* An additional modest increment is applied for peanut/tree-nut/seed allergens: `[0.0, 0.035, 0.07, 0.12]` for levels 0, 1, 2, 3 `[ASSUMED]`.
 
-### 4.2 Cross-Reactivity Probability Effect
+### 4.2 Cross-Reactivity Probability Effect (`asthma_react_mult` in `generate_dataset.py`)
 
 Asthma slightly elevates systemic reactivity threshold across non-profile homologous allergens:
 - Level 0: `+0.00`
-- Level 1: `+0.06` (+6% relative boost) `[ASSUMED]`
-- Level 2: `+0.12` (+12% relative boost) `[ASSUMED]`
-- Level 3: `+0.20` (+20% relative boost) `[ASSUMED]`
+- Level 1: `+0.05` (+5% relative boost) `[ASSUMED]`
+- Level 2: `+0.10` (+10% relative boost) `[ASSUMED]`
+- Level 3: `+0.18` (+18% relative boost) `[ASSUMED]`
 
 ---
 
@@ -114,7 +113,6 @@ The quantile cut-point derivation in `build_tables` guarantees that overall data
 
 1. **Deterministic Execution:** Fixed seed `SEED = 20261004` maintained.
 2. **Explicit Severity Weights:** Defined at the top of `generate_dataset.py` in `ASTHMA_SEVERITY_SPLIT`.
-3. **Legacy "Yes" Conversion:** String variants `"yes"`, `"true"`, `"y"` become `NaN` in `pipeline.py`.
+3. **Legacy "Yes" Conversion & No `"None"` Corruption (C-C1):** String variants `"yes"`, `"true"`, `"y"` become `NaN` in `pipeline.py`. Generator level-0 strings use `"No asthma"` instead of `"None"`, and raw CSVs are read with `keep_default_na=False` so literal `"None"` is never silently eaten into `NaN`. Check 10 in `tools/validate_asthma_data.py` guards against MNAR collapse.
 4. **Atopic Burden Calculation:** Formed as `(has_asthma > 0).astype(float) + has_eczema + family_history_allergy`.
-5. **No Schema Changes:** Model input feature list remains identical (`FEATURES`).
-6. **Inference Guarding:** App and model accept `0`, `1`, `2`, `3`, or `NaN`. Any out-of-range value is mapped to `NaN`.
+5. **Inference Guarding:** App and model accept `0`, `1`, `2`, `3`, or `NaN` via `src/input_validation.py`. Any out-of-range value is mapped to `NaN` with a warning.

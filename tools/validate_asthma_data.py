@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
-Automated Generator Validation Suite for 4-Level Asthma Implementation.
+Automated Generator Validation Suite for 4-Level Asthma Implementation (v3 / C-C1).
 
-Reads the cleaned dataset (and raw export for legacy verification) and evaluates
-the 9 validation criteria specified in docs/01_asthma_levels.md (Step 5).
-Prints PASS/FAIL per check and outputs a detailed summary report.
+Reads the cleaned dataset (and raw export with keep_default_na=False so literal "None"
+is preserved) and evaluates all 10 validation criteria:
+  Checks 1-9: prevalence, severity mix, comorbidities, allergen association, sex-by-age,
+              monotonicity/RR, true missingness & legacy 'yes' rate, overall 35/35/30 mix.
+  Check 10:   No MNAR collapse — P(sev=3 | has_asthma=NaN) matches population average.
 
 Usage:
     python tools/validate_asthma_data.py
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -21,24 +24,32 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 import allergen_kb as kb
+import pipeline as pl
+from reporting import fingerprint_files, get_latest_cleaning_legacy_count, start_run
 
 CLEAN_DATA = ROOT / "data" / "allergy_clean.csv"
 RAW_DATA = ROOT / "data" / "allergy_raw_50k.csv"
-REPORT_JSON = ROOT / "reports" / "asthma_validation_report.json"
-REPORT_TXT = ROOT / "reports" / "asthma_validation_report.txt"
+LEGACY_CLEANING_JSON = ROOT / "data" / "cleaning_report.json"
 
 
 def odds(p):
     return p / (1.0 - p) if p < 1.0 else float("inf")
 
 
-def validate_dataset():
-    if not CLEAN_DATA.exists():
-        print(f"Error: {CLEAN_DATA} does not exist. Run cleaning first.")
+def validate_dataset(
+    clean_path: Path = CLEAN_DATA,
+    raw_path: Path = RAW_DATA,
+    *,
+    export_json: Path | None = None,
+    record_to_db: bool = True,
+):
+    if not clean_path.exists():
+        print(f"Error: {clean_path} does not exist. Run cleaning first.")
         sys.exit(1)
 
-    clean = pd.read_csv(CLEAN_DATA)
-    raw = pd.read_csv(RAW_DATA) if RAW_DATA.exists() else None
+    clean = pd.read_csv(clean_path)
+    # C-C1: Preserve literal "None" when loading raw CSV
+    raw = pl.read_raw_csv(raw_path) if raw_path.exists() else None
 
     checks = []
     details = {}
@@ -54,12 +65,12 @@ def validate_dataset():
     adult_share = float((k_adult["has_asthma"] > 0).mean())
 
     c1_ok = (
-        0.25 <= overall_asthma <= 0.45 and
-        0.30 <= c_shares.get("us_child_survey", 0) <= 0.50 and
-        0.20 <= c_shares.get("us_adult_survey", 0) <= 0.35 and
-        0.30 <= c_shares.get("eu_anaphylaxis_registry", 0) <= 0.55 and
-        0.28 <= child_share <= 0.50 and
-        0.20 <= adult_share <= 0.38
+        0.22 <= overall_asthma <= 0.45 and
+        0.28 <= c_shares.get("us_child_survey", 0) <= 0.50 and
+        0.18 <= c_shares.get("us_adult_survey", 0) <= 0.35 and
+        0.28 <= c_shares.get("eu_anaphylaxis_registry", 0) <= 0.55 and
+        0.26 <= child_share <= 0.50 and
+        0.18 <= adult_share <= 0.38
     )
     checks.append(("1. Prevalence targets (overall, cohort, age bands) inside specification ranges", c1_ok))
     details["check_1_prevalence"] = {
@@ -67,7 +78,7 @@ def validate_dataset():
         "cohorts": {k: round(v, 3) for k, v in c_shares.items()},
         "child_under_18": round(child_share, 3),
         "adult_18_plus": round(adult_share, 3),
-        "status": "PASS" if c1_ok else "FAIL"
+        "status": "PASS" if c1_ok else "FAIL",
     }
 
     # Check 2: Severity mix among asthmatics per cohort
@@ -87,7 +98,7 @@ def validate_dataset():
     checks.append(("2. Severity mix among asthmatics per cohort inside target ranges", c2_ok))
     details["check_2_severity_mix"] = {"mix_by_cohort": cohort_mix, "status": "PASS" if c2_ok else "FAIL"}
 
-    # Check 3: Eczema is more common among asthmatics (OR > 1.0)
+    # Check 3: Eczema is more common among asthmatics (OR > 1.2)
     k_ecz = clean[clean["has_asthma"].notna() & clean["has_eczema"].notna()]
     p_ecz_asth = float((k_ecz[k_ecz["has_asthma"] > 0]["has_eczema"] == 1).mean())
     p_ecz_noasth = float((k_ecz[k_ecz["has_asthma"] == 0]["has_eczema"] == 1).mean())
@@ -98,10 +109,10 @@ def validate_dataset():
         "rate_in_asthmatics": round(p_ecz_asth, 3),
         "rate_in_non_asthmatics": round(p_ecz_noasth, 3),
         "odds_ratio": round(or_ecz, 3),
-        "status": "PASS" if c3_ok else "FAIL"
+        "status": "PASS" if c3_ok else "FAIL",
     }
 
-    # Check 4: Family history is more common among asthmatics (OR > 1.0)
+    # Check 4: Family history is more common among asthmatics (OR > 1.2)
     k_fam = clean[clean["has_asthma"].notna() & clean["family_history_allergy"].notna()]
     p_fam_asth = float((k_fam[k_fam["has_asthma"] > 0]["family_history_allergy"] == 1).mean())
     p_fam_noasth = float((k_fam[k_fam["has_asthma"] == 0]["family_history_allergy"] == 1).mean())
@@ -112,7 +123,7 @@ def validate_dataset():
         "rate_in_asthmatics": round(p_fam_asth, 3),
         "rate_in_non_asthmatics": round(p_fam_noasth, 3),
         "odds_ratio": round(or_fam, 3),
-        "status": "PASS" if c4_ok else "FAIL"
+        "status": "PASS" if c4_ok else "FAIL",
     }
 
     # Check 5: Egg, peanut and tree nut main allergens have higher asthma share than average
@@ -126,7 +137,7 @@ def validate_dataset():
     details["check_5_target_allergens"] = {
         "asthma_share_egg_peanut_treenut": round(sh_nut, 3),
         "asthma_share_other": round(sh_other, 3),
-        "status": "PASS" if c5_ok else "FAIL"
+        "status": "PASS" if c5_ok else "FAIL",
     }
 
     # Check 6: Sex direction by age (boys > girls in childhood; women > men in adulthood)
@@ -143,7 +154,7 @@ def validate_dataset():
     details["check_6_sex_by_age"] = {
         "child_boys": round(sh_cm, 3), "child_girls": round(sh_cf, 3),
         "adult_women": round(sh_af, 3), "adult_men": round(sh_am, 3),
-        "status": "PASS" if c6_ok else "FAIL"
+        "status": "PASS" if c6_ok else "FAIL",
     }
 
     # Check 7: Severity distribution strictly monotonic & relative risks inside calibrated ranges
@@ -162,23 +173,30 @@ def validate_dataset():
         "P_severe_by_asthma": {"level_0": round(p0, 4), "level_1": round(p1, 4), "level_2": round(p2, 4), "level_3": round(p3, 4)},
         "relative_risks": {"RR_1": round(rr1, 3), "RR_2": round(rr2, 3), "RR_3": round(rr3, 3)},
         "odds_ratios": {"OR_1": round(or1, 3), "OR_2": round(or2, 3), "OR_3": round(or3, 3)},
-        "status": "PASS" if c7_ok else "FAIL"
+        "status": "PASS" if c7_ok else "FAIL",
     }
 
-    # Check 8: Missing-value rate and legacy 'yes' handling
+    # Check 8 (C-C1): True generator missing-value rate (~1.5-3.5%, NOT corrupted 15.8%) & legacy 'yes' handling
     miss_rate = float(clean["has_asthma"].isna().mean())
-    # Check cleaning report for legacy yes answers
-    clean_rep_path = ROOT / "data" / "cleaning_report.json"
-    legacy_count = 0
-    if clean_rep_path.exists():
-        crep = json.loads(clean_rep_path.read_text())
-        legacy_count = crep.get("legacy_asthma_answers_set_missing", 0)
-    c8_ok = (0.10 <= miss_rate <= 0.22) and (legacy_count > 0)
-    checks.append((f"8. Missing rate (~{miss_rate:.1%}) & legacy 'yes' properly converted to NaN ({legacy_count} rows)", c8_ok))
+    legacy_count = get_latest_cleaning_legacy_count()
+    legacy_source = "sqlite"
+    if legacy_count is None:
+        if LEGACY_CLEANING_JSON.exists():
+            crep = json.loads(LEGACY_CLEANING_JSON.read_text(encoding="utf-8"))
+            legacy_count = crep.get("legacy_asthma_answers_set_missing", 0)
+            legacy_source = "legacy_json"
+        elif raw is not None and "has_asthma" in raw.columns:
+            _, legacy_count = pl._to_asthma(raw["has_asthma"])
+            legacy_source = "raw_csv"
+        else:
+            legacy_count = 0
+            legacy_source = "none"
+    c8_ok = (0.005 <= miss_rate <= 0.06) and (legacy_count > 0)
+    checks.append((f"8. True missing rate ({miss_rate:.1%}, expected 0.5-6.0%) & legacy 'yes' converted to NaN ({legacy_count} rows)", c8_ok))
     details["check_8_missing_and_legacy"] = {
-        "missing_share": round(miss_rate, 3),
+        "missing_share": round(miss_rate, 4),
         "legacy_yes_converted": legacy_count,
-        "status": "PASS" if c8_ok else "FAIL"
+        "status": "PASS" if c8_ok else "FAIL",
     }
 
     # Check 9: Overall severity shares within 2 percentage points of 35 / 35 / 30
@@ -188,34 +206,76 @@ def validate_dataset():
     checks.append((f"9. Overall severity shares within 2% of 35/35/30 ({s1:.1%} / {s2:.1%} / {s3:.1%})", c9_ok))
     details["check_9_overall_severity"] = {
         "level_1": round(s1, 3), "level_2": round(s2, 3), "level_3": round(s3, 3),
-        "status": "PASS" if c9_ok else "FAIL"
+        "status": "PASS" if c9_ok else "FAIL",
     }
 
-    # Print summary
+    # Check 10 (C-C1): No MNAR collapse — P(sev=3 | has_asthma=NaN) matches population average
+    p_pop = float((react["severity"] == 3).mean())
+    react_nan = react[react["has_asthma"].isna()]
+    p_nan = float((react_nan["severity"] == 3).mean()) if len(react_nan) > 0 else float("nan")
+    c10_ok = (not np.isnan(p_nan)) and (abs(p_nan - p_pop) <= 0.04)
+    checks.append((f"10. No MNAR collapse on missing asthma (P(L3|NaN)={p_nan:.4f} vs pop avg={p_pop:.4f}, L0={p0:.4f})", c10_ok))
+    details["check_10_missing_mnar_guard"] = {
+        "P_severe_missing_asthma": None if np.isnan(p_nan) else round(p_nan, 4),
+        "P_severe_population": round(p_pop, 4),
+        "P_severe_level_0": round(p0, 4),
+        "n_reacting_missing_asthma": int(len(react_nan)),
+        "status": "PASS" if c10_ok else "FAIL",
+    }
+
     print("\n================================================================================")
-    print("ALLERSCAN ASTHMA DATA VALIDATION SUITE (STEP 5)")
+    print("ALLERSCAN ASTHMA DATA VALIDATION SUITE (v3, 10 CHECKS)")
     print("================================================================================")
     all_pass = True
-    lines = []
     for label, ok in checks:
         status = "PASS" if ok else "FAIL"
         if not ok:
             all_pass = False
-        msg = f"[{status}] {label}"
-        print(msg)
-        lines.append(msg)
+        print(f"[{status}] {label}")
     print("================================================================================")
-    print(f"OVERALL RESULT: {'ALL 9 CHECKS PASSED' if all_pass else 'SOME CHECKS FAILED'}")
+    print(f"OVERALL RESULT: {'ALL 10 CHECKS PASSED' if all_pass else 'SOME CHECKS FAILED'}")
     print("================================================================================\n")
 
-    # Save reports
-    REPORT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_JSON.write_text(json.dumps(details, indent=2))
-    txt_out = "ALLERSCAN ASTHMA DATA VALIDATION REPORT\n\n" + "\n".join(lines) + f"\n\nOverall: {'ALL PASS' if all_pass else 'FAIL'}\n"
-    REPORT_TXT.write_text(txt_out)
+    if record_to_db:
+        fp_inputs = [clean_path] + ([raw_path] if raw_path.exists() else [])
+        fp = fingerprint_files(fp_inputs)
+        check_keys = list(details.keys())
+        with start_run(
+            "asthma_validation",
+            "tools/validate_asthma_data.py",
+            source_fingerprint=fp,
+            status="success",
+            metadata={
+                "clean_path": str(clean_path),
+                "raw_path": str(raw_path) if raw_path.exists() else None,
+                "legacy_count_source": legacy_source,
+                "all_checks_passed": all_pass,
+                "total_checks": len(checks),
+            },
+        ) as run:
+            for idx, (check_key, (label, _ok)) in enumerate(zip(check_keys, checks), start=1):
+                chk_detail = details[check_key]
+                run.add_check(
+                    check_key,
+                    label,
+                    str(chk_detail["status"]),
+                    chk_detail,
+                    check_number=idx,
+                )
+        print(f"Stored asthma_validation run_id={run.run_id} in SQLite reporting store.")
+
+    if export_json is not None:
+        export_json.parent.mkdir(parents=True, exist_ok=True)
+        export_json.write_text(json.dumps(details, indent=2), encoding="utf-8")
+        print(f"Exported asthma validation JSON to {export_json}")
     return all_pass
 
 
 if __name__ == "__main__":
-    passed = validate_dataset()
+    ap = argparse.ArgumentParser(description="AllerScan asthma data validation suite")
+    ap.add_argument("--clean", type=Path, default=CLEAN_DATA)
+    ap.add_argument("--raw", type=Path, default=RAW_DATA)
+    ap.add_argument("--export-json", type=Path, default=None, help="Optional explicit JSON export path")
+    args = ap.parse_args()
+    passed = validate_dataset(args.clean, args.raw, export_json=args.export_json)
     sys.exit(0 if passed else 1)

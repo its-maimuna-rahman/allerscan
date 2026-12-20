@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "3.0.0",
   "last_reviewed": "2026-10-27",
   "disclaimer": "If you think you react to this, ask an allergist; reactions to additives are hard to prove and are rarely confirmed in tests.",
   "additives": [
@@ -76,7 +76,8 @@
         "calcium bisulfite",
         "calcium bisulphite",
         "calcium hydrogen sulfite",
-        "calcium hydrogen sulphite"
+        "calcium hydrogen sulphite",
+        "so2"
       ],
       "reactions": [
         "bronchospasm",
@@ -110,7 +111,113 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "sulfites",
+          "sulphites",
+          "sulfur dioxide",
+          "sulphur dioxide",
+          "so2"
+        ],
+        "fr": [
+          "sulfites",
+          "anhydride sulfureux",
+          "dioxyde de soufre",
+          "métabisulfite de sodium"
+        ],
+        "de": [
+          "Sulfite",
+          "Schwefeldioxid",
+          "Natriummetabisulfit",
+          "Kaliummetabisulfit"
+        ],
+        "es": [
+          "sulfitos",
+          "dióxido de azufre",
+          "metabisulfito de sodio"
+        ],
+        "it": [
+          "solfiti",
+          "anidride solforosa",
+          "biossido di zolfo",
+          "metabisolfito di sodio"
+        ],
+        "pt": [
+          "sulfitos",
+          "dióxido de enxofre",
+          "metabissulfito de sódio"
+        ],
+        "tr": [
+          "sülfitler",
+          "kükürt dioksit",
+          "sodyum metabisülfit"
+        ],
+        "ru": [
+          "сульфиты",
+          "диоксид серы",
+          "метабисульфит натрия"
+        ],
+        "ar": [
+          "الكبريتيت",
+          "كبريتيت",
+          "ثاني أكسيد الكبريت",
+          "ميتابيسلفيت الصوديوم"
+        ],
+        "ur": [
+          "سلفائٹس",
+          "سلفر ڈائی آکسائیڈ"
+        ],
+        "bn": [
+          "সালফাইট",
+          "সালফাইটস",
+          "সালফার ডাইঅক্সাইড",
+          "সালফার ডাই অক্সাইড",
+          "সোডিয়াম মেটাবিসালফাইট"
+        ],
+        "hi": [
+          "सल्फाइट",
+          "सल्फाइट्स",
+          "सल्फर डाइऑक्साइड",
+          "सोडियम मेटाबाइसल्फाइट"
+        ],
+        "th": [
+          "ซัลไฟต์",
+          "ซัลเฟอร์ไดออกไซด์",
+          "โซเดียมเมตาไบซัลไฟต์"
+        ],
+        "zh-CN": [
+          "亚硫酸盐",
+          "二氧化硫",
+          "焦亚硫酸钠"
+        ],
+        "zh-TW": [
+          "亞硫酸鹽",
+          "二氧化硫",
+          "焦亞硫酸鈉"
+        ],
+        "ja": [
+          "亜硫酸塩",
+          "二酸化硫黄",
+          "ピロ亜硫酸ナトリウム"
+        ],
+        "ko": [
+          "아황산염",
+          "이산화황",
+          "메타중아황산나트륨"
+        ],
+        "id": [
+          "sulfit",
+          "sulfur dioksida",
+          "natrium metabisulfit"
+        ],
+        "ms": [
+          "sulfit",
+          "sulfur dioksida",
+          "natrium metabisulfit"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "carmine",
@@ -135,7 +242,8 @@
         "carminic acid",
         "natural red 4",
         "crimson lake",
-        "ci 75470"
+        "ci 75470",
+        "ci75470"
       ],
       "reactions": [
         "anaphylaxis",
@@ -167,7 +275,94 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "carmine",
+          "cochineal",
+          "carminic acid"
+        ],
+        "fr": [
+          "carmin",
+          "cochenille",
+          "acide carminique"
+        ],
+        "de": [
+          "Karmin",
+          "Echtes Karmin",
+          "Cochenille"
+        ],
+        "es": [
+          "carmín",
+          "cochinilla",
+          "ácido carmínico"
+        ],
+        "it": [
+          "carminio",
+          "cocciniglia",
+          "acido carminico"
+        ],
+        "pt": [
+          "carmim",
+          "cochonilha",
+          "ácido carmínico"
+        ],
+        "tr": [
+          "karmin",
+          "koşineal"
+        ],
+        "ru": [
+          "кармин",
+          "кошениль",
+          "карминовая кислота"
+        ],
+        "ar": [
+          "كارمين",
+          "القرمزي",
+          "حمض الكارمينيك"
+        ],
+        "ur": [
+          "کارمین",
+          "کوچنیل"
+        ],
+        "bn": [
+          "কারমিন",
+          "কোচিনিল"
+        ],
+        "hi": [
+          "कार्मीन",
+          "कोचिनील"
+        ],
+        "th": [
+          "คาร์มีน",
+          "โคชินีล"
+        ],
+        "zh-CN": [
+          "胭脂虫红",
+          "洋红酸"
+        ],
+        "zh-TW": [
+          "胭脂蟲紅",
+          "洋紅酸"
+        ],
+        "ja": [
+          "コチニール色素",
+          "カルミン酸"
+        ],
+        "ko": [
+          "코치닐추출색소",
+          "카민"
+        ],
+        "id": [
+          "karmin",
+          "kokineal"
+        ],
+        "ms": [
+          "karmin",
+          "kokineal"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "sulfite_caramel",
@@ -194,7 +389,15 @@
         "caramel iv",
         "caramel ii",
         "class iv caramel",
-        "class ii caramel"
+        "class ii caramel",
+        "caramel color (sulfite-treated)",
+        "caramel colour (sulfite-treated)",
+        "caramel color (sulphite-treated)",
+        "caramel colour (sulphite-treated)",
+        "sulfite-treated caramel",
+        "sulphite-treated caramel",
+        "sulfite caramel",
+        "sulphite caramel"
       ],
       "reactions": [
         "bronchospasm",
@@ -224,7 +427,79 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "sulfite caramel",
+          "sulfite ammonia caramel",
+          "caramel color (sulfite-treated)"
+        ],
+        "fr": [
+          "caramel au sulfite",
+          "caramel au sulfite d'ammonium"
+        ],
+        "de": [
+          "Sulfitlaugen-Zuckerkulör",
+          "Ammoniumsulfit-Zuckerkulör"
+        ],
+        "es": [
+          "caramelo de sulfito",
+          "caramelo de sulfito amónico"
+        ],
+        "it": [
+          "caramello solfito",
+          "caramello solfito-ammoniacale"
+        ],
+        "pt": [
+          "caramelo sulfito",
+          "caramelo sulfito de amônia"
+        ],
+        "tr": [
+          "sülfit karamel",
+          "amonyum sülfit karamel"
+        ],
+        "ru": [
+          "сульфитная карамель",
+          "сахарный колер IV"
+        ],
+        "ar": [
+          "كراميل الكبريتيت",
+          "كراميل كبريتيت الأمونيوم"
+        ],
+        "ur": [
+          "سلفائٹ کیریمل"
+        ],
+        "bn": [
+          "সালফাইট ক্যারামেল"
+        ],
+        "hi": [
+          "सल्फाइट कारमेल"
+        ],
+        "th": [
+          "คาราเมลซัลไฟต์"
+        ],
+        "zh-CN": [
+          "亚硫酸铵焦糖色",
+          "苛性亚硫酸盐焦糖色"
+        ],
+        "zh-TW": [
+          "亞硫酸銨焦糖色素"
+        ],
+        "ja": [
+          "カラメル色素IV",
+          "亜硫酸アンモニウムカラメル"
+        ],
+        "ko": [
+          "아황산암모늄카라멜"
+        ],
+        "id": [
+          "karamel sulfit amonia"
+        ],
+        "ms": [
+          "karamel sulfit ammonia"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "annatto",
@@ -251,7 +526,8 @@
         "bixin",
         "norbixin",
         "natural orange 4",
-        "ci 75120"
+        "ci 75120",
+        "ci75120"
       ],
       "reactions": [
         "urticaria",
@@ -281,7 +557,90 @@
           "url": "https://link.springer.com/article/10.1007/s40629-022-00203-y"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "annatto",
+          "bixin",
+          "norbixin"
+        ],
+        "fr": [
+          "rocou",
+          "annatto",
+          "bixine"
+        ],
+        "de": [
+          "Annatto",
+          "Bixin",
+          "Norbixin"
+        ],
+        "es": [
+          "achiote",
+          "annatto",
+          "bixina"
+        ],
+        "it": [
+          "annatto",
+          "bissina",
+          "norbissina"
+        ],
+        "pt": [
+          "urucum",
+          "anato",
+          "bixina"
+        ],
+        "tr": [
+          "anatto",
+          "biksin"
+        ],
+        "ru": [
+          "аннато",
+          "биксин"
+        ],
+        "ar": [
+          "أناتو",
+          "بيكسين"
+        ],
+        "ur": [
+          "اناتو"
+        ],
+        "bn": [
+          "আনাট্টো",
+          "বিক্সিন"
+        ],
+        "hi": [
+          "एनाटो",
+          "बिक्सिन"
+        ],
+        "th": [
+          "แอนแนตโต",
+          "สีคำแสด"
+        ],
+        "zh-CN": [
+          "胭脂树橙",
+          "红木素"
+        ],
+        "zh-TW": [
+          "婀娜多",
+          "胭脂樹橙"
+        ],
+        "ja": [
+          "アナトー色素",
+          "ビキシン"
+        ],
+        "ko": [
+          "안나토색소"
+        ],
+        "id": [
+          "anato",
+          "ekstrak anato"
+        ],
+        "ms": [
+          "anato",
+          "ekstrak anato"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "guar_gum",
@@ -332,7 +691,73 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "guar gum"
+        ],
+        "fr": [
+          "gomme de guar",
+          "gomme guar"
+        ],
+        "de": [
+          "Guarkernmehl",
+          "Guargummi"
+        ],
+        "es": [
+          "goma guar"
+        ],
+        "it": [
+          "gomma di guar"
+        ],
+        "pt": [
+          "goma guar"
+        ],
+        "tr": [
+          "guar gam"
+        ],
+        "ru": [
+          "гуаровая камедь"
+        ],
+        "ar": [
+          "صمغ الغوار",
+          "صمغ الجوار"
+        ],
+        "ur": [
+          "گوار گم"
+        ],
+        "bn": [
+          "গুয়ার গাম"
+        ],
+        "hi": [
+          "ग्वार गम"
+        ],
+        "th": [
+          "กัวร์กัม"
+        ],
+        "zh-CN": [
+          "瓜尔胶",
+          "瓜尔豆胶"
+        ],
+        "zh-TW": [
+          "關華豆膠",
+          "瓜爾膠"
+        ],
+        "ja": [
+          "グァーガム",
+          "グアーガム"
+        ],
+        "ko": [
+          "구아검"
+        ],
+        "id": [
+          "gom guar"
+        ],
+        "ms": [
+          "gam guar"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "gum_arabic",
@@ -384,7 +809,74 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "gum arabic",
+          "acacia gum"
+        ],
+        "fr": [
+          "gomme arabique",
+          "gomme d'acacia"
+        ],
+        "de": [
+          "Gummi arabicum",
+          "Akaziengummi"
+        ],
+        "es": [
+          "goma arábiga"
+        ],
+        "it": [
+          "gomma arabica"
+        ],
+        "pt": [
+          "goma arábica"
+        ],
+        "tr": [
+          "arap zamkı",
+          "akasya gamı"
+        ],
+        "ru": [
+          "гуммиарабик"
+        ],
+        "ar": [
+          "الصمغ العربي",
+          "صمغ عربي"
+        ],
+        "ur": [
+          "گوند عربی"
+        ],
+        "bn": [
+          "গাম অ্যারাবিক",
+          "আকাশিয়া গাম"
+        ],
+        "hi": [
+          "गोंद अरबी",
+          "गम अरेबिक"
+        ],
+        "th": [
+          "กัมอารบิก"
+        ],
+        "zh-CN": [
+          "阿拉伯胶"
+        ],
+        "zh-TW": [
+          "阿拉伯膠"
+        ],
+        "ja": [
+          "アラビアガム"
+        ],
+        "ko": [
+          "아라비아검"
+        ],
+        "id": [
+          "gom arab"
+        ],
+        "ms": [
+          "gam arab"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "locust_bean_gum",
@@ -437,7 +929,70 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "locust bean gum",
+          "carob gum"
+        ],
+        "fr": [
+          "gomme de caroube"
+        ],
+        "de": [
+          "Johannisbrotkernmehl"
+        ],
+        "es": [
+          "goma garrofín",
+          "goma de algarrobo"
+        ],
+        "it": [
+          "farina di semi di carrube"
+        ],
+        "pt": [
+          "goma de alfarroba"
+        ],
+        "tr": [
+          "keçiboynuzu gamı"
+        ],
+        "ru": [
+          "камедь рожкового дерева"
+        ],
+        "ar": [
+          "صمغ الخروب"
+        ],
+        "ur": [
+          "کاروب گم"
+        ],
+        "bn": [
+          "লোকাস্ট বিন গাম",
+          "ক্যারব গাম"
+        ],
+        "hi": [
+          "लोकस्ट बीन गम"
+        ],
+        "th": [
+          "โลคัสบีนกัม"
+        ],
+        "zh-CN": [
+          "刺槐豆胶"
+        ],
+        "zh-TW": [
+          "刺槐豆膠"
+        ],
+        "ja": [
+          "ローカストビーンガム"
+        ],
+        "ko": [
+          "로커스트콩검"
+        ],
+        "id": [
+          "gom kacang lokus"
+        ],
+        "ms": [
+          "gam kacang lokus"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "carrageenan",
@@ -461,7 +1016,7 @@
         "carrageen",
         "irish moss extract",
         "processed eucheuma seaweed",
-        "pes"
+        "pes (e407a)"
       ],
       "reactions": [
         "anaphylaxis",
@@ -491,7 +1046,73 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "carrageenan"
+        ],
+        "fr": [
+          "carraghénanes",
+          "carraghénane"
+        ],
+        "de": [
+          "Carrageen"
+        ],
+        "es": [
+          "carragenanos",
+          "carragenina"
+        ],
+        "it": [
+          "carragenina"
+        ],
+        "pt": [
+          "carragena",
+          "carragenina"
+        ],
+        "tr": [
+          "karragenan"
+        ],
+        "ru": [
+          "каррагинан"
+        ],
+        "ar": [
+          "الكاراجينان",
+          "كاراجينان"
+        ],
+        "ur": [
+          "کیراجینن"
+        ],
+        "bn": [
+          "ক্যারাজিনান"
+        ],
+        "hi": [
+          "कैरेजीनन"
+        ],
+        "th": [
+          "คาราจีแนน"
+        ],
+        "zh-CN": [
+          "卡拉胶"
+        ],
+        "zh-TW": [
+          "鹿角菜膠",
+          "卡拉膠"
+        ],
+        "ja": [
+          "カラギナン",
+          "カラギーナン"
+        ],
+        "ko": [
+          "카라기난"
+        ],
+        "id": [
+          "karagenan"
+        ],
+        "ms": [
+          "karagenan"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "carboxymethylcellulose",
@@ -546,7 +1167,71 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "carboxymethylcellulose",
+          "cellulose gum"
+        ],
+        "fr": [
+          "carboxyméthylcellulose",
+          "gomme de cellulose"
+        ],
+        "de": [
+          "Carboxymethylcellulose",
+          "Cellulosegummi"
+        ],
+        "es": [
+          "carboximetilcelulosa",
+          "goma de celulosa"
+        ],
+        "it": [
+          "carbossimetilcellulosa"
+        ],
+        "pt": [
+          "carboximetilcelulose"
+        ],
+        "tr": [
+          "karboksimetil selüloz"
+        ],
+        "ru": [
+          "карбоксиметилцеллюлоза"
+        ],
+        "ar": [
+          "كربوكسي ميثيل السليلوز"
+        ],
+        "ur": [
+          "کاربوکسی میتھائل سیلولوز"
+        ],
+        "bn": [
+          "কার্বক্সিমিথাইল সেলুলোজ"
+        ],
+        "hi": [
+          "कार्बोक्सीमिथाइल सेल्यूलोज"
+        ],
+        "th": [
+          "คาร์บอกซีเมทิลเซลลูโลส"
+        ],
+        "zh-CN": [
+          "羧甲基纤维素钠"
+        ],
+        "zh-TW": [
+          "羧甲基纖維素鈉"
+        ],
+        "ja": [
+          "カルボキシメチルセルロース"
+        ],
+        "ko": [
+          "카르복시메틸셀룰로오스"
+        ],
+        "id": [
+          "karboksimetil selulosa"
+        ],
+        "ms": [
+          "karboksimetil selulosa"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "pectin",
@@ -602,7 +1287,75 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "pectin"
+        ],
+        "fr": [
+          "pectine",
+          "pectines"
+        ],
+        "de": [
+          "Pektin",
+          "Pektine"
+        ],
+        "es": [
+          "pectina",
+          "pectinas"
+        ],
+        "it": [
+          "pectina",
+          "pectine"
+        ],
+        "pt": [
+          "pectina",
+          "pectinas"
+        ],
+        "tr": [
+          "pektin"
+        ],
+        "ru": [
+          "пектин",
+          "пектины"
+        ],
+        "ar": [
+          "بكتين",
+          "البكتين"
+        ],
+        "ur": [
+          "پیکٹن"
+        ],
+        "bn": [
+          "পেকটিন",
+          "পেক্তিন"
+        ],
+        "hi": [
+          "पेक्टिन"
+        ],
+        "th": [
+          "เพกทิน"
+        ],
+        "zh-CN": [
+          "果胶"
+        ],
+        "zh-TW": [
+          "果膠"
+        ],
+        "ja": [
+          "ペクチン"
+        ],
+        "ko": [
+          "펙틴"
+        ],
+        "id": [
+          "pektin"
+        ],
+        "ms": [
+          "pektin"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "tragacanth",
@@ -652,7 +1405,67 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "tragacanth"
+        ],
+        "fr": [
+          "gomme adragante"
+        ],
+        "de": [
+          "Traganth"
+        ],
+        "es": [
+          "goma tragacanto"
+        ],
+        "it": [
+          "gomma adragante"
+        ],
+        "pt": [
+          "goma adragante"
+        ],
+        "tr": [
+          "kitre zamkı"
+        ],
+        "ru": [
+          "трагакант"
+        ],
+        "ar": [
+          "صمغ الكثيراء"
+        ],
+        "ur": [
+          "گوند کتیرا"
+        ],
+        "bn": [
+          "ট্রাগাক্যান্থ গাম"
+        ],
+        "hi": [
+          "ट्रैगैकैंथ गम"
+        ],
+        "th": [
+          "ทรากาแคนท์"
+        ],
+        "zh-CN": [
+          "黄蓍胶"
+        ],
+        "zh-TW": [
+          "黃蓍膠"
+        ],
+        "ja": [
+          "トラガカントガム"
+        ],
+        "ko": [
+          "트라가칸스검"
+        ],
+        "id": [
+          "gom tragakan"
+        ],
+        "ms": [
+          "gam tragakan"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "erythritol",
@@ -699,7 +1512,68 @@
           "url": "https://link.springer.com/article/10.1007/s40629-022-00203-y"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "erythritol"
+        ],
+        "fr": [
+          "érythritol"
+        ],
+        "de": [
+          "Erythrit"
+        ],
+        "es": [
+          "eritritol"
+        ],
+        "it": [
+          "eritritolo"
+        ],
+        "pt": [
+          "eritritol"
+        ],
+        "tr": [
+          "eritritol"
+        ],
+        "ru": [
+          "эритрит",
+          "эритритол"
+        ],
+        "ar": [
+          "إريثريتول"
+        ],
+        "ur": [
+          "اریتھریٹول"
+        ],
+        "bn": [
+          "এরিথ্রিটল"
+        ],
+        "hi": [
+          "एरिथ्रिटोल"
+        ],
+        "th": [
+          "อิริทริทอล"
+        ],
+        "zh-CN": [
+          "赤藓糖醇"
+        ],
+        "zh-TW": [
+          "赤藻糖醇"
+        ],
+        "ja": [
+          "エリスリトール"
+        ],
+        "ko": [
+          "에리스리톨"
+        ],
+        "id": [
+          "eritritol"
+        ],
+        "ms": [
+          "eritritol"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "mannitol",
@@ -751,7 +1625,68 @@
           "url": "https://link.springer.com/article/10.1007/s40629-022-00203-y"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "mannitol"
+        ],
+        "fr": [
+          "mannitol"
+        ],
+        "de": [
+          "Mannit"
+        ],
+        "es": [
+          "manitol"
+        ],
+        "it": [
+          "mannitolo"
+        ],
+        "pt": [
+          "manitol"
+        ],
+        "tr": [
+          "mannitol"
+        ],
+        "ru": [
+          "маннит",
+          "маннитол"
+        ],
+        "ar": [
+          "مانيتول"
+        ],
+        "ur": [
+          "مینیٹول"
+        ],
+        "bn": [
+          "ম্যানিটল"
+        ],
+        "hi": [
+          "मैनिटोल"
+        ],
+        "th": [
+          "แมนนิทอล"
+        ],
+        "zh-CN": [
+          "甘露糖醇"
+        ],
+        "zh-TW": [
+          "甘露糖醇"
+        ],
+        "ja": [
+          "マンニトール"
+        ],
+        "ko": [
+          "만니톨"
+        ],
+        "id": [
+          "manitol"
+        ],
+        "ms": [
+          "manitol"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "psyllium",
@@ -800,7 +1735,77 @@
           "url": "https://link.springer.com/article/10.1007/s40629-022-00203-y"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "psyllium",
+          "psyllium husk"
+        ],
+        "fr": [
+          "psyllium",
+          "enveloppe de psyllium"
+        ],
+        "de": [
+          "Flohsamenschalen",
+          "Psyllium"
+        ],
+        "es": [
+          "psyllium",
+          "cáscara de psyllium"
+        ],
+        "it": [
+          "psillio"
+        ],
+        "pt": [
+          "psyllium",
+          "psílio"
+        ],
+        "tr": [
+          "karnıyarık otu tozu"
+        ],
+        "ru": [
+          "псиллиум",
+          "шелуха подорожника"
+        ],
+        "ar": [
+          "قشور السيليوم",
+          "سيليوم"
+        ],
+        "ur": [
+          "اسپغول",
+          "اسپغول کی بھوسی"
+        ],
+        "bn": [
+          "ইসবগুল",
+          "ইসবগুলের ভুসি"
+        ],
+        "hi": [
+          "इसबगोल",
+          "ईसबगोल की भूसी"
+        ],
+        "th": [
+          "ไซเลียมฮัสก์"
+        ],
+        "zh-CN": [
+          "洋车前子壳"
+        ],
+        "zh-TW": [
+          "洋車前子殼"
+        ],
+        "ja": [
+          "サイリウムハスク"
+        ],
+        "ko": [
+          "차전자피"
+        ],
+        "id": [
+          "sekam psyllium"
+        ],
+        "ms": [
+          "sekam psyllium"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "polysorbate_80",
@@ -851,7 +1856,68 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "polysorbate 80"
+        ],
+        "fr": [
+          "polysorbate 80"
+        ],
+        "de": [
+          "Polysorbat 80"
+        ],
+        "es": [
+          "polisorbato 80"
+        ],
+        "it": [
+          "polisorbato 80"
+        ],
+        "pt": [
+          "polissorbato 80"
+        ],
+        "tr": [
+          "polisorbat 80"
+        ],
+        "ru": [
+          "полисорбат 80"
+        ],
+        "ar": [
+          "بوليسوربات 80"
+        ],
+        "ur": [
+          "پولی سوربیٹ 80"
+        ],
+        "bn": [
+          "পলিসরবেট ৮০",
+          "পলিসরবেট 80"
+        ],
+        "hi": [
+          "पॉलीसॉर्बेट 80"
+        ],
+        "th": [
+          "โพลีซอร์เบต 80"
+        ],
+        "zh-CN": [
+          "聚山梨酯80"
+        ],
+        "zh-TW": [
+          "聚山梨醇酯八十"
+        ],
+        "ja": [
+          "ポリソルベート80"
+        ],
+        "ko": [
+          "폴리소르베이트80"
+        ],
+        "id": [
+          "polisorbat 80"
+        ],
+        "ms": [
+          "polisorbat 80"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "paprika_extract",
@@ -903,7 +1969,71 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "paprika extract",
+          "capsanthin"
+        ],
+        "fr": [
+          "extrait de paprika",
+          "capsanthine"
+        ],
+        "de": [
+          "Paprikaextrakt",
+          "Capsanthin"
+        ],
+        "es": [
+          "extracto de pimentón",
+          "capsantina"
+        ],
+        "it": [
+          "estratto di paprica"
+        ],
+        "pt": [
+          "extrato de páprica"
+        ],
+        "tr": [
+          "paprika ekstraktı"
+        ],
+        "ru": [
+          "экстракт паприки"
+        ],
+        "ar": [
+          "مستخلص البابريكا"
+        ],
+        "ur": [
+          "پیپریکا ایکسٹریکٹ"
+        ],
+        "bn": [
+          "প্যাপ্রিকা নির্যাস"
+        ],
+        "hi": [
+          "पैप्रिका अर्क"
+        ],
+        "th": [
+          "สารสกัดปาปริก้า"
+        ],
+        "zh-CN": [
+          "辣椒红"
+        ],
+        "zh-TW": [
+          "紅椒色素"
+        ],
+        "ja": [
+          "パプリカ色素"
+        ],
+        "ko": [
+          "파프리카추출색소"
+        ],
+        "id": [
+          "ekstrak paprika"
+        ],
+        "ms": [
+          "ekstrak paprika"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "saffron_extract",
@@ -949,7 +2079,74 @@
           "url": "https://link.springer.com/article/10.1007/s40629-022-00203-y"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "saffron",
+          "saffron extract"
+        ],
+        "fr": [
+          "safran",
+          "extrait de safran"
+        ],
+        "de": [
+          "Safran",
+          "Safranextrakt"
+        ],
+        "es": [
+          "azafrán"
+        ],
+        "it": [
+          "zafferano"
+        ],
+        "pt": [
+          "açafrão"
+        ],
+        "tr": [
+          "safran"
+        ],
+        "ru": [
+          "шафран"
+        ],
+        "ar": [
+          "زعفران",
+          "الزعفران"
+        ],
+        "ur": [
+          "زعفران"
+        ],
+        "bn": [
+          "জাফরান"
+        ],
+        "hi": [
+          "केसर"
+        ],
+        "th": [
+          "หญ้าฝรั่น"
+        ],
+        "zh-CN": [
+          "藏红花",
+          "番红花"
+        ],
+        "zh-TW": [
+          "番紅花"
+        ],
+        "ja": [
+          "サフラン"
+        ],
+        "ko": [
+          "사프란"
+        ],
+        "id": [
+          "safron",
+          "kuma-kuma"
+        ],
+        "ms": [
+          "safron",
+          "koma-koma"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "shellac",
@@ -1002,7 +2199,68 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "shellac",
+          "confectioner's glaze"
+        ],
+        "fr": [
+          "gomme-laque"
+        ],
+        "de": [
+          "Schellack"
+        ],
+        "es": [
+          "goma laca"
+        ],
+        "it": [
+          "gommalacca"
+        ],
+        "pt": [
+          "goma-laca"
+        ],
+        "tr": [
+          "şellak"
+        ],
+        "ru": [
+          "шеллак"
+        ],
+        "ar": [
+          "شيلاك"
+        ],
+        "ur": [
+          "شیلیک"
+        ],
+        "bn": [
+          "শেলাক"
+        ],
+        "hi": [
+          "शेलैक"
+        ],
+        "th": [
+          "เชลแล็ก"
+        ],
+        "zh-CN": [
+          "虫胶"
+        ],
+        "zh-TW": [
+          "蟲膠"
+        ],
+        "ja": [
+          "シェラック"
+        ],
+        "ko": [
+          "셸락"
+        ],
+        "id": [
+          "syelak"
+        ],
+        "ms": [
+          "syelak"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "indigo_carmine",
@@ -1025,7 +2283,8 @@
       "synonyms": [
         "indigotine",
         "indigo carmine",
-        "ci 73015"
+        "ci 73015",
+        "ci73015"
       ],
       "reactions": [
         "anaphylaxis",
@@ -1054,7 +2313,73 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "indigo carmine",
+          "indigotine"
+        ],
+        "fr": [
+          "indigotine",
+          "carmin d'indigo"
+        ],
+        "de": [
+          "Indigotin",
+          "Indigokarmin"
+        ],
+        "es": [
+          "indigotina",
+          "carmín índigo"
+        ],
+        "it": [
+          "indigotina"
+        ],
+        "pt": [
+          "indigotina"
+        ],
+        "tr": [
+          "indigotin"
+        ],
+        "ru": [
+          "индигокармин"
+        ],
+        "ar": [
+          "إنديغوتين",
+          "كارمين النيلي"
+        ],
+        "ur": [
+          "انڈیگو کارمین"
+        ],
+        "bn": [
+          "ইন্ডিগো কারমিন"
+        ],
+        "hi": [
+          "इंडिगो कारमाइन"
+        ],
+        "th": [
+          "อินดิโกคาร์มีน"
+        ],
+        "zh-CN": [
+          "靛蓝"
+        ],
+        "zh-TW": [
+          "食用藍色二號"
+        ],
+        "ja": [
+          "食用青色2号",
+          "インジゴカルミン"
+        ],
+        "ko": [
+          "식용색소청색제2호"
+        ],
+        "id": [
+          "indigotin"
+        ],
+        "ms": [
+          "indigotin"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "patent_blue",
@@ -1072,7 +2397,8 @@
       "synonyms": [
         "patent blue v",
         "patent blue",
-        "ci 42051"
+        "ci 42051",
+        "ci42051"
       ],
       "reactions": [
         "anaphylaxis",
@@ -1100,7 +2426,68 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "patent blue v",
+          "patent blue"
+        ],
+        "fr": [
+          "bleu patenté v"
+        ],
+        "de": [
+          "Patentblau V"
+        ],
+        "es": [
+          "azul patente v"
+        ],
+        "it": [
+          "blu patentato v"
+        ],
+        "pt": [
+          "azul patente v"
+        ],
+        "tr": [
+          "patent mavisi v"
+        ],
+        "ru": [
+          "синий патентованный V"
+        ],
+        "ar": [
+          "الأزرق الباتنت"
+        ],
+        "ur": [
+          "پیٹنٹ بلیو وی"
+        ],
+        "bn": [
+          "প্যাটেন্ট ব্লু ভি"
+        ],
+        "hi": [
+          "पेटेंट ब्लू वी"
+        ],
+        "th": [
+          "พาเทนท์บลูวี"
+        ],
+        "zh-CN": [
+          "专利蓝V"
+        ],
+        "zh-TW": [
+          "專利藍V"
+        ],
+        "ja": [
+          "パテントブルーV"
+        ],
+        "ko": [
+          "페이턴트블루V"
+        ],
+        "id": [
+          "biru paten v"
+        ],
+        "ms": [
+          "biru paten v"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "tartrazine",
@@ -1124,7 +2511,8 @@
       "synonyms": [
         "tartrazine",
         "ci 19140",
-        "acid yellow 23"
+        "acid yellow 23",
+        "ci19140"
       ],
       "reactions": [
         "urticaria",
@@ -1154,7 +2542,70 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6502174"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "tartrazine"
+        ],
+        "fr": [
+          "tartrazine"
+        ],
+        "de": [
+          "Tartrazin"
+        ],
+        "es": [
+          "tartrazina",
+          "tartracina"
+        ],
+        "it": [
+          "tartrazina"
+        ],
+        "pt": [
+          "tartrazina"
+        ],
+        "tr": [
+          "tartrazin"
+        ],
+        "ru": [
+          "тартразин"
+        ],
+        "ar": [
+          "تارترازين"
+        ],
+        "ur": [
+          "ٹارٹرازین"
+        ],
+        "bn": [
+          "টার্ট্রাজিন"
+        ],
+        "hi": [
+          "टार्ट्राजीन"
+        ],
+        "th": [
+          "ทาร์ทราซีน"
+        ],
+        "zh-CN": [
+          "柠檬黄"
+        ],
+        "zh-TW": [
+          "食用黃色四號"
+        ],
+        "ja": [
+          "食用黄色4号",
+          "タートラジン"
+        ],
+        "ko": [
+          "식용색소황색제4호",
+          "타르트라진"
+        ],
+        "id": [
+          "tartrazin"
+        ],
+        "ms": [
+          "tartrazina"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "sunset_yellow",
@@ -1179,7 +2630,8 @@
         "sunset yellow",
         "sunset yellow fcf",
         "orange yellow s",
-        "ci 15985"
+        "ci 15985",
+        "ci15985"
       ],
       "reactions": [
         "urticaria",
@@ -1207,7 +2659,68 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6502174"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "sunset yellow",
+          "sunset yellow fcf"
+        ],
+        "fr": [
+          "jaune orangé s"
+        ],
+        "de": [
+          "Gelborange S"
+        ],
+        "es": [
+          "amarillo ocaso fcf"
+        ],
+        "it": [
+          "giallo tramonto fcf"
+        ],
+        "pt": [
+          "amarelo crepúsculo"
+        ],
+        "tr": [
+          "gün batımı sarısı"
+        ],
+        "ru": [
+          "желтый солнечный закат"
+        ],
+        "ar": [
+          "أصفر غروب الشمس"
+        ],
+        "ur": [
+          "سن سیٹ یلو"
+        ],
+        "bn": [
+          "সানসেট ইয়েলো"
+        ],
+        "hi": [
+          "सनसेट येलो"
+        ],
+        "th": [
+          "ซันเซ็ตเยลโลว์"
+        ],
+        "zh-CN": [
+          "日落黄"
+        ],
+        "zh-TW": [
+          "食用黃色五號"
+        ],
+        "ja": [
+          "食用黄色5号"
+        ],
+        "ko": [
+          "식용색소황색제5호"
+        ],
+        "id": [
+          "kuning FCF"
+        ],
+        "ms": [
+          "kuning matahari terbenam"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "allura_red",
@@ -1231,7 +2744,8 @@
       "synonyms": [
         "allura red",
         "allura red ac",
-        "ci 16035"
+        "ci 16035",
+        "ci16035"
       ],
       "reactions": [
         "urticaria",
@@ -1260,7 +2774,68 @@
           "url": "https://link.springer.com/article/10.1007/s40629-022-00203-y"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "allura red",
+          "allura red ac"
+        ],
+        "fr": [
+          "rouge allura ac"
+        ],
+        "de": [
+          "Allurarot AC"
+        ],
+        "es": [
+          "rojo allura ac"
+        ],
+        "it": [
+          "rosso allura ac"
+        ],
+        "pt": [
+          "vermelho allura ac"
+        ],
+        "tr": [
+          "allura kırmızısı ac"
+        ],
+        "ru": [
+          "красный очаровательный AC"
+        ],
+        "ar": [
+          "أحمر ألورا"
+        ],
+        "ur": [
+          "الورا ریڈ"
+        ],
+        "bn": [
+          "অ্যালুরা রেড"
+        ],
+        "hi": [
+          "एलुरा रेड"
+        ],
+        "th": [
+          "อัลลูราเรด"
+        ],
+        "zh-CN": [
+          "诱惑红"
+        ],
+        "zh-TW": [
+          "食用紅色四十號"
+        ],
+        "ja": [
+          "食用赤色40号"
+        ],
+        "ko": [
+          "식용색소적색제40호"
+        ],
+        "id": [
+          "merah allura"
+        ],
+        "ms": [
+          "merah allura"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "brilliant_blue",
@@ -1284,7 +2859,8 @@
       "synonyms": [
         "brilliant blue",
         "brilliant blue fcf",
-        "ci 42090"
+        "ci 42090",
+        "ci42090"
       ],
       "reactions": [
         "urticaria (unconfirmed)"
@@ -1311,7 +2887,68 @@
           "url": "https://link.springer.com/article/10.1007/s40629-022-00203-y"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "brilliant blue",
+          "brilliant blue fcf"
+        ],
+        "fr": [
+          "bleu brillant fcf"
+        ],
+        "de": [
+          "Brillantblau FCF"
+        ],
+        "es": [
+          "azul brillante fcf"
+        ],
+        "it": [
+          "blu brillante fcf"
+        ],
+        "pt": [
+          "azul brilhante fcf"
+        ],
+        "tr": [
+          "parlak mavi fcf"
+        ],
+        "ru": [
+          "синий блестящий FCF"
+        ],
+        "ar": [
+          "أزرق لامع"
+        ],
+        "ur": [
+          "بریلینٹ بلیو"
+        ],
+        "bn": [
+          "ব্রিলিয়ান্ট ব্লু"
+        ],
+        "hi": [
+          "ब्रिलियंट ब्लू"
+        ],
+        "th": [
+          "บริลเลียนท์บลู"
+        ],
+        "zh-CN": [
+          "亮蓝"
+        ],
+        "zh-TW": [
+          "食用藍色一號"
+        ],
+        "ja": [
+          "食用青色1号"
+        ],
+        "ko": [
+          "식용색소청색제1호"
+        ],
+        "id": [
+          "biru berlian FCF"
+        ],
+        "ms": [
+          "biru berkilau FCF"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "benzoates",
@@ -1372,7 +3009,92 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "sodium benzoate",
+          "benzoic acid",
+          "benzoates"
+        ],
+        "fr": [
+          "benzoate de sodium",
+          "acide benzoïque",
+          "benzoates"
+        ],
+        "de": [
+          "Natriumbenzoat",
+          "Benzoesäure",
+          "Benzoate"
+        ],
+        "es": [
+          "benzoato de sodio",
+          "benzoato sódico",
+          "ácido benzoico"
+        ],
+        "it": [
+          "benzoato di sodio",
+          "acido benzoico"
+        ],
+        "pt": [
+          "benzoato de sódio",
+          "ácido benzóico"
+        ],
+        "tr": [
+          "sodyum benzoat",
+          "benzoik asit"
+        ],
+        "ru": [
+          "бензоат натрия",
+          "бензойная кислота"
+        ],
+        "ar": [
+          "بنزوات الصوديوم",
+          "حمض البنزويك"
+        ],
+        "ur": [
+          "سوڈیم بینزویٹ",
+          "بینزوک ایسڈ"
+        ],
+        "bn": [
+          "সোডিয়াম বেনজয়েট",
+          "সোডিয়াম বেনজয়েট",
+          "বেনজয়েট",
+          "বেনজোয়িক অ্যাসিড"
+        ],
+        "hi": [
+          "सोडियम बेंजोएट",
+          "बेंजोइक एसिड"
+        ],
+        "th": [
+          "โซเดียมเบนโซเอต",
+          "กรดเบนโซอิก"
+        ],
+        "zh-CN": [
+          "苯甲酸钠",
+          "苯甲酸"
+        ],
+        "zh-TW": [
+          "苯甲酸鈉",
+          "安息香酸鈉"
+        ],
+        "ja": [
+          "安息香酸ナトリウム",
+          "安息香酸Na"
+        ],
+        "ko": [
+          "안식향산나트륨",
+          "벤조산나트륨"
+        ],
+        "id": [
+          "natrium benzoat",
+          "asam benzoat"
+        ],
+        "ms": [
+          "natrium benzoat",
+          "asid benzoik"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "sorbates",
@@ -1428,7 +3150,86 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4604636"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "potassium sorbate",
+          "sorbic acid",
+          "sorbates"
+        ],
+        "fr": [
+          "sorbate de potassium",
+          "acide sorbique"
+        ],
+        "de": [
+          "Kaliumsorbat",
+          "Sorbinsäure"
+        ],
+        "es": [
+          "sorbato de potasio",
+          "sorbato potásico",
+          "ácido sórbico"
+        ],
+        "it": [
+          "sorbato di potassio",
+          "acido sorbico"
+        ],
+        "pt": [
+          "sorbato de potássio",
+          "ácido sórbico"
+        ],
+        "tr": [
+          "potasyum sorbat",
+          "sorbik asit"
+        ],
+        "ru": [
+          "сорбат калия",
+          "сорбиновая кислота"
+        ],
+        "ar": [
+          "سوربات البوتاسيوم",
+          "حمض السوربيك"
+        ],
+        "ur": [
+          "پوٹاشیم سوربیٹ"
+        ],
+        "bn": [
+          "পটাশিয়াম সরবেট",
+          "সরবিক অ্যাসিড"
+        ],
+        "hi": [
+          "पोटेशियम सोर्बेट",
+          "सोरबिक एसिड"
+        ],
+        "th": [
+          "โพแทสเซียมซอร์เบต",
+          "กรดซอร์บิก"
+        ],
+        "zh-CN": [
+          "山梨酸钾",
+          "山梨酸"
+        ],
+        "zh-TW": [
+          "己二烯酸鉀",
+          "山梨酸鉀"
+        ],
+        "ja": [
+          "ソルビン酸カリウム",
+          "ソルビン酸K"
+        ],
+        "ko": [
+          "소르빈산칼륨"
+        ],
+        "id": [
+          "kalium sorbat",
+          "asam sorbat"
+        ],
+        "ms": [
+          "kalium sorbat",
+          "asid sorbik"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "msg",
@@ -1481,7 +3282,80 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11250194"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "monosodium glutamate",
+          "msg"
+        ],
+        "fr": [
+          "glutamate monosodique",
+          "glutamate de sodium"
+        ],
+        "de": [
+          "Mononatriumglutamat",
+          "Natriumglutamat"
+        ],
+        "es": [
+          "glutamato monosódico"
+        ],
+        "it": [
+          "glutammato monosodico"
+        ],
+        "pt": [
+          "glutamato monossódico"
+        ],
+        "tr": [
+          "monosodyum glutamat"
+        ],
+        "ru": [
+          "глутамат натрия"
+        ],
+        "ar": [
+          "غلوتامات أحادي الصوديوم",
+          "جلوتامات الصوديوم"
+        ],
+        "ur": [
+          "مونو سوڈیم گلوٹامیٹ",
+          "چائنیز نمک"
+        ],
+        "bn": [
+          "মনোসোডিয়াম গ্লুটামেট",
+          "টেস্টিং সল্ট"
+        ],
+        "hi": [
+          "मोनोसोडियम ग्लूटामेट",
+          "अजीनोमोटो"
+        ],
+        "th": [
+          "โมโนโซเดียมกลูตาเมต",
+          "ผงชูรส"
+        ],
+        "zh-CN": [
+          "谷氨酸钠",
+          "味精"
+        ],
+        "zh-TW": [
+          "麩胺酸鈉",
+          "味精"
+        ],
+        "ja": [
+          "グルタミン酸ナトリウム",
+          "L-グルタミン酸Na"
+        ],
+        "ko": [
+          "L-글루탐산나트륨",
+          "글루탐산나트륨"
+        ],
+        "id": [
+          "mononatrium glutamat",
+          "vetsin"
+        ],
+        "ms": [
+          "mononatrium glutamat"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "aspartame",
@@ -1501,7 +3375,8 @@
       "synonyms": [
         "aspartame",
         "nutrasweet",
-        "equal"
+        "equal sweetener",
+        "equal®"
       ],
       "reactions": [
         "headache",
@@ -1530,7 +3405,68 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6502174"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "aspartame"
+        ],
+        "fr": [
+          "aspartame"
+        ],
+        "de": [
+          "Aspartam"
+        ],
+        "es": [
+          "aspartamo"
+        ],
+        "it": [
+          "aspartame"
+        ],
+        "pt": [
+          "aspartame"
+        ],
+        "tr": [
+          "aspartam"
+        ],
+        "ru": [
+          "аспартам"
+        ],
+        "ar": [
+          "أسبارتام",
+          "الأسبارتام"
+        ],
+        "ur": [
+          "اسپارٹیم"
+        ],
+        "bn": [
+          "অ্যাসপার্টাম"
+        ],
+        "hi": [
+          "एस्पार्टेम"
+        ],
+        "th": [
+          "แอสพาร์แตม"
+        ],
+        "zh-CN": [
+          "阿斯巴甜"
+        ],
+        "zh-TW": [
+          "阿斯巴甜"
+        ],
+        "ja": [
+          "アスパルテーム"
+        ],
+        "ko": [
+          "아스파탐"
+        ],
+        "id": [
+          "aspartam"
+        ],
+        "ms": [
+          "aspartam"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "bha_bht",
@@ -1583,7 +3519,87 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4604636"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "bha",
+          "bht",
+          "butylated hydroxyanisole",
+          "butylated hydroxytoluene"
+        ],
+        "fr": [
+          "butylhydroxyanisole",
+          "butylhydroxytoluène"
+        ],
+        "de": [
+          "Butylhydroxyanisol",
+          "Butylhydroxytoluol"
+        ],
+        "es": [
+          "butilhidroxianisol",
+          "butilhidroxitolueno"
+        ],
+        "it": [
+          "butilidrossianisolo",
+          "butilidrossitoluene"
+        ],
+        "pt": [
+          "butilhidroxianisol",
+          "butilhidroxitolueno"
+        ],
+        "tr": [
+          "bütillenmiş hidroksianisol",
+          "bütillenmiş hidroksitoluen"
+        ],
+        "ru": [
+          "бутилгидроксианизол",
+          "бутилгидрокситолуол"
+        ],
+        "ar": [
+          "بوتيل هيدروكسي أنيسول",
+          "بوتيل هيدروكسي تولوين"
+        ],
+        "ur": [
+          "بی ایچ اے",
+          "بی ایچ ٹی"
+        ],
+        "bn": [
+          "বিএইচএ",
+          "বিএইচটি"
+        ],
+        "hi": [
+          "बीएचए",
+          "बीएचटी"
+        ],
+        "th": [
+          "บีเอชเอ",
+          "บีเอชที"
+        ],
+        "zh-CN": [
+          "丁基羟基茴香醚",
+          "二丁基羟基甲苯"
+        ],
+        "zh-TW": [
+          "丁基羥基甲氧苯"
+        ],
+        "ja": [
+          "ブチルヒドロキシアニソール",
+          "ジブチルヒドロキシトルエン"
+        ],
+        "ko": [
+          "부틸히드록시아니솔",
+          "디부틸히드록시톨루엔"
+        ],
+        "id": [
+          "butil hidroksianisol",
+          "butil hidroksitoluena"
+        ],
+        "ms": [
+          "butil hidroksianisol",
+          "butil hidroksitoluena"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "nitrites",
@@ -1649,7 +3665,89 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4604636"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "sodium nitrite",
+          "sodium nitrate",
+          "nitrites"
+        ],
+        "fr": [
+          "nitrite de sodium",
+          "nitrate de sodium"
+        ],
+        "de": [
+          "Natriumnitrit",
+          "Natriumnitrat",
+          "Kaliumnitrit"
+        ],
+        "es": [
+          "nitrito de sodio",
+          "nitrito sódico",
+          "nitrato de sodio"
+        ],
+        "it": [
+          "nitrito di sodio",
+          "nitrato di sodio"
+        ],
+        "pt": [
+          "nitrito de sódio",
+          "nitrato de sódio"
+        ],
+        "tr": [
+          "sodyum nitrit",
+          "sodyum nitrat"
+        ],
+        "ru": [
+          "нитрит натрия",
+          "нитрат натрия"
+        ],
+        "ar": [
+          "نتريت الصوديوم",
+          "نترات الصوديوم"
+        ],
+        "ur": [
+          "سوڈیم نائٹرائٹ",
+          "سوڈیم نائٹریٹ"
+        ],
+        "bn": [
+          "সোডিয়াম নাইট্রাইট",
+          "সোডিয়াম নাইট্রেট"
+        ],
+        "hi": [
+          "सोडियम नाइट्राइट",
+          "सोडियम नाइट्रेट"
+        ],
+        "th": [
+          "โซเดียมไนไตรต์",
+          "โซเดียมไนเตรต"
+        ],
+        "zh-CN": [
+          "亚硝酸钠",
+          "硝酸钠"
+        ],
+        "zh-TW": [
+          "亞硝酸鈉",
+          "硝酸鈉"
+        ],
+        "ja": [
+          "亜硝酸ナトリウム",
+          "亜硝酸Na"
+        ],
+        "ko": [
+          "아질산나트륨",
+          "질산나트륨"
+        ],
+        "id": [
+          "natrium nitrit",
+          "natrium nitrat"
+        ],
+        "ms": [
+          "natrium nitrit",
+          "natrium nitrat"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "gallates_tbhq",
@@ -1702,7 +3800,71 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4604636"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "propyl gallate",
+          "tbhq"
+        ],
+        "fr": [
+          "gallate de propyle"
+        ],
+        "de": [
+          "Propylgallat"
+        ],
+        "es": [
+          "galato de propilo"
+        ],
+        "it": [
+          "gallato di propile"
+        ],
+        "pt": [
+          "galato de propila"
+        ],
+        "tr": [
+          "propil gallat"
+        ],
+        "ru": [
+          "пропилгаллат"
+        ],
+        "ar": [
+          "بروبيل غالات"
+        ],
+        "ur": [
+          "پروپیل گیلیٹ"
+        ],
+        "bn": [
+          "প্রোপাইল গ্যালেট",
+          "টিবিএইচকিউ"
+        ],
+        "hi": [
+          "प्रोपाइल गैलेट",
+          "टीबीएचक्यू"
+        ],
+        "th": [
+          "โพรพิลแกลเลต"
+        ],
+        "zh-CN": [
+          "没食子酸丙酯",
+          "特丁基对苯二酚"
+        ],
+        "zh-TW": [
+          "沒食子酸丙酯"
+        ],
+        "ja": [
+          "没食子酸プロピル"
+        ],
+        "ko": [
+          "몰식자산프로필"
+        ],
+        "id": [
+          "propil galat"
+        ],
+        "ms": [
+          "propil galat"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "curcumin",
@@ -1729,7 +3891,8 @@
         "turmeric extract",
         "turmeric yellow",
         "natural yellow 3",
-        "ci 75300"
+        "ci 75300",
+        "ci75300"
       ],
       "reactions": [
         "contact dermatitis",
@@ -1758,7 +3921,69 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6502174"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "curcumin"
+        ],
+        "fr": [
+          "curcumine"
+        ],
+        "de": [
+          "Kurkumin",
+          "Curcumin"
+        ],
+        "es": [
+          "curcumina"
+        ],
+        "it": [
+          "curcumina"
+        ],
+        "pt": [
+          "curcumina"
+        ],
+        "tr": [
+          "kurkumin"
+        ],
+        "ru": [
+          "куркумин"
+        ],
+        "ar": [
+          "كركمين",
+          "الكركمين"
+        ],
+        "ur": [
+          "کرکومین"
+        ],
+        "bn": [
+          "কারকিউমিন"
+        ],
+        "hi": [
+          "करक्यूमिन"
+        ],
+        "th": [
+          "เคอร์คูมิน"
+        ],
+        "zh-CN": [
+          "姜黄素"
+        ],
+        "zh-TW": [
+          "薑黃素"
+        ],
+        "ja": [
+          "クルクミン"
+        ],
+        "ko": [
+          "커큐민"
+        ],
+        "id": [
+          "kurkumin"
+        ],
+        "ms": [
+          "kurkumin"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "caramel_plain",
@@ -1811,7 +4036,72 @@
           "url": "https://link.springer.com/article/10.1007/s40629-022-00203-y"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "plain caramel",
+          "caramel colour"
+        ],
+        "fr": [
+          "caramel ordinaire",
+          "colorant caramel"
+        ],
+        "de": [
+          "einfaches Zuckerkulör",
+          "Zuckerkulör"
+        ],
+        "es": [
+          "caramelo natural",
+          "colorante caramelo"
+        ],
+        "it": [
+          "caramello semplice"
+        ],
+        "pt": [
+          "caramelo simples"
+        ],
+        "tr": [
+          "sade karamel"
+        ],
+        "ru": [
+          "сахарный колер I",
+          "карамельный краситель"
+        ],
+        "ar": [
+          "لون الكراميل العادي"
+        ],
+        "ur": [
+          "سادہ کیریمل رنگ"
+        ],
+        "bn": [
+          "ক্যারামেল রঙ"
+        ],
+        "hi": [
+          "कारमेल रंग"
+        ],
+        "th": [
+          "สีคาราเมล"
+        ],
+        "zh-CN": [
+          "焦糖色"
+        ],
+        "zh-TW": [
+          "焦糖色素"
+        ],
+        "ja": [
+          "カラメル色素I"
+        ],
+        "ko": [
+          "카라멜색소"
+        ],
+        "id": [
+          "pewarna karamel"
+        ],
+        "ms": [
+          "pewarna karamel"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
     },
     {
       "id": "parabens",
@@ -1870,7 +4160,218 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6502174"
         }
       ],
-      "reviewed_date": "2026-10-27"
+      "reviewed_date": "2026-10-27",
+      "names_i18n": {
+        "en": [
+          "methylparaben",
+          "ethylparaben",
+          "propylparaben"
+        ],
+        "fr": [
+          "méthylparabène",
+          "éthylparabène"
+        ],
+        "de": [
+          "Methylparaben",
+          "Ethylparaben"
+        ],
+        "es": [
+          "metilparabeno",
+          "etilparabeno"
+        ],
+        "it": [
+          "metilparabene",
+          "etilparabene"
+        ],
+        "pt": [
+          "metilparabeno",
+          "etilparabeno"
+        ],
+        "tr": [
+          "metilparaben",
+          "etilparaben"
+        ],
+        "ru": [
+          "метилпарабен",
+          "этилпарабен"
+        ],
+        "ar": [
+          "ميثيل بارابين",
+          "إيثيل بارابين"
+        ],
+        "ur": [
+          "میتھائل پیرابین"
+        ],
+        "bn": [
+          "মিথাইলপ্যারাবেন",
+          "প্যারাবেন"
+        ],
+        "hi": [
+          "मिथाइलपैराबेन",
+          "पैराबेन"
+        ],
+        "th": [
+          "เมทิลพาราเบน",
+          "พาราเบน"
+        ],
+        "zh-CN": [
+          "对羟基苯甲酸甲酯",
+          "尼泊金甲酯"
+        ],
+        "zh-TW": [
+          "對羥基苯甲酸甲酯"
+        ],
+        "ja": [
+          "パラオキシ安息香酸メチル"
+        ],
+        "ko": [
+          "파라옥시안식향산메틸"
+        ],
+        "id": [
+          "metil paraben"
+        ],
+        "ms": [
+          "metil paraben"
+        ]
+      },
+      "names_i18n_review": "needs_native_review"
+    },
+    {
+      "id": "lecithin",
+      "display_name": "Lecithin (E322)",
+      "e_numbers": [
+        "E322"
+      ],
+      "ins_numbers": [
+        "322"
+      ],
+      "us_names": [],
+      "synonyms": [
+        "lecithin",
+        "lecithins",
+        "soy lecithin",
+        "soya lecithin",
+        "sunflower lecithin",
+        "egg lecithin",
+        "rapeseed lecithin"
+      ],
+      "tier": 2,
+      "class": "emulsifier",
+      "origin": "Plant or animal (soy, sunflower, rapeseed, or egg)",
+      "description": "Common food emulsifier (E322). Source depends: soy, sunflower or egg. Most soy lecithin is highly refined, but egg-derived or unrefined lecithin can matter for severe allergies.",
+      "note": "Source depends: soy, sunflower or egg.",
+      "reactions": [
+        "Allergic reaction depending on botanical or egg source"
+      ],
+      "relevant_groups": [
+        "People with severe soy, egg, or sunflower seed allergy"
+      ],
+      "rarity": "Rare — clinical reactions depend on the source material and degree of refining.",
+      "related_foods": [
+        "Chocolate",
+        "Baked goods",
+        "Margarine",
+        "Protein powders"
+      ],
+      "sources": [
+        {
+          "citation": "EFSA ANS Panel (2017): Re-evaluation of lecithins (E 322) as a food additive",
+          "url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.4742"
+        }
+      ],
+      "names_i18n_review": "needs_native_review",
+      "names_i18n": {
+        "en": [
+          "lecithin",
+          "lecithins",
+          "soy lecithin",
+          "sunflower lecithin"
+        ],
+        "fr": [
+          "lécithine",
+          "lécithines",
+          "lécithine de soja",
+          "lécithine de tournesol"
+        ],
+        "de": [
+          "Lecithin",
+          "Lecithine",
+          "Sojalecithin",
+          "Sonnenblumenlecithin"
+        ],
+        "es": [
+          "lecitina",
+          "lecitinas",
+          "lecitina de soja",
+          "lecitina de girasol"
+        ],
+        "it": [
+          "lecitina",
+          "lecitine",
+          "lecitina di soia",
+          "lecitina di girasole"
+        ],
+        "pt": [
+          "lecitina",
+          "lecitinas",
+          "lecitina de soja"
+        ],
+        "tr": [
+          "lesitin",
+          "soya lesitini",
+          "ayçiçek lesitini"
+        ],
+        "ru": [
+          "лецитин",
+          "соевый лецитин",
+          "подсолнечный лецитин"
+        ],
+        "ar": [
+          "ليسيثين",
+          "ليسيثين الصويا"
+        ],
+        "ur": [
+          "لیسیتھن",
+          "سویا لیسیتھن"
+        ],
+        "bn": [
+          "লেসিথিন",
+          "সয়া লেসিথিন"
+        ],
+        "hi": [
+          "लेसिथिन",
+          "सोया लेसिथिन"
+        ],
+        "th": [
+          "เลซิติน",
+          "เลซิตินจากถั่วเหลือง"
+        ],
+        "zh-CN": [
+          "卵磷脂",
+          "大豆磷脂"
+        ],
+        "zh-TW": [
+          "卵磷脂",
+          "大豆卵磷脂"
+        ],
+        "ja": [
+          "レシチン",
+          "大豆レシチン"
+        ],
+        "ko": [
+          "레시틴",
+          "대두레시틴"
+        ],
+        "id": [
+          "lesitin",
+          "lesitin kedelai"
+        ],
+        "ms": [
+          "lesitin",
+          "lesitin soya"
+        ]
+      }
     }
-  ]
+  ],
+  "names_i18n_review_status": "needs_native_review"
 }

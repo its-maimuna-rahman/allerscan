@@ -161,15 +161,17 @@ def run_tuning(pairs: List[Tuple[str, str]], use_stand_in: bool = False) -> None
             if use_stand_in:
                 raw_boxes = reader.readtext(z_img)
             else:
-                raw_boxes = reader.readtext(
-                    z_img,
-                    paragraph=False,
-                    mag_ratio=1.0,
-                    canvas_size=int(max(h_z, w_z)),
-                    add_margin=margin,
-                    text_threshold=threshold,
-                    decoder=decoder,
-                )
+                # C-L8: Merge all base CONFIG["easyocr"] parameters for apples-to-apples comparison
+                read_opts = dict(ps.CONFIG.get("easyocr", {}))
+                read_opts.update({
+                    "paragraph": False,
+                    "mag_ratio": 1.0,
+                    "canvas_size": int(max(h_z, w_z)),
+                    "add_margin": margin,
+                    "text_threshold": threshold,
+                    "decoder": decoder,
+                })
+                raw_boxes = reader.readtext(z_img, **read_opts)
             eval_time = time.time() - t_eval_start
             durations.append(eval_time)
 
@@ -227,15 +229,27 @@ def run_tuning(pairs: List[Tuple[str, str]], use_stand_in: bool = False) -> None
     print("=" * 95)
 
     winner = results[0]
-    print("\nRECOMMENDED EASYOCR CONFIGURATION:")
-    print(f"  variant:        {winner['variant']}")
-    print(f"  extra_zoom:     {winner['zoom']}")
-    print(f"  add_margin:     {winner['add_margin']}")
-    print(f"  text_threshold: {winner['text_threshold']}")
-    print(f"  decoder:        {winner['decoder']}")
-    print(f"  mean_recall:    {winner['mean_recall']:.3%}")
+    # C-L8: Keep EasyOCR readtext() keys strictly separate from top-level pipeline settings
+    recommended_easyocr = {
+        **ps.CONFIG.get("easyocr", {}),
+        "add_margin": winner["add_margin"],
+        "text_threshold": winner["text_threshold"],
+        "decoder": winner["decoder"],
+    }
+    recommended_pipeline = {
+        "variant_mode": "rgb" if winner["variant"] == "color" else "clahe",
+        "extra_zoom": winner["zoom"],
+    }
+    print("\nRECOMMENDED PIPELINE SETTINGS (top-level CONFIG, NOT passed to EasyOCR.readtext):")
+    print(f"  variant_mode:   {recommended_pipeline['variant_mode']}")
+    print(f"  extra_zoom:     {recommended_pipeline['extra_zoom']}")
+    print("\nRECOMMENDED CONFIG['easyocr'] PARAMETERS (safe to pass to EasyOCR.readtext):")
+    for k, v in recommended_easyocr.items():
+        print(f"  {k:<16} {v}")
+    print(f"\n  mean_recall:    {winner['mean_recall']:.3%}")
     print(f"  worst_recall:   {winner['worst_recall']:.3%}")
     print(f"  mean_speed:     {winner['mean_seconds']:.2f}s per photo")
+    return {"easyocr": recommended_easyocr, "pipeline": recommended_pipeline, "winner": winner}
 
 
 def main():

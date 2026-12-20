@@ -124,9 +124,13 @@ def test_case_11_e_120_g_sugar():
 
 
 def test_case_12_vitamin_e_and_lecithin():
-    # Vitamin E is a nutrient; lecithin belongs to allergens, not additive warnings
+    # Vitamin E is a nutrient and must never trigger additive warnings;
+    # E322 (lecithin) is now tracked as a tier-2 additive with source note (A-L5)
+    assert ad.detect_additives("Vitamin E") == []
     res = ad.detect_additives("Vitamin E, E322 (lecithin)")
-    assert len(res) == 0
+    assert [m.additive_id for m in res] == ["lecithin"]
+    assert res[0].tier == 2
+    assert "source depends" in (res[0].data.get("note", "") + " " + res[0].data.get("description", "")).lower()
 
 
 def test_case_13_unspecific_words():

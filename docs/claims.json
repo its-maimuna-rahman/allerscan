@@ -1,0 +1,221 @@
+{
+  "languages_count": 19,
+  "languages": [
+    "ar",
+    "bn",
+    "de",
+    "en",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "ms",
+    "pt",
+    "ru",
+    "th",
+    "tr",
+    "ur",
+    "zh-CN",
+    "zh-TW"
+  ],
+  "canonical_allergens_total": 146,
+  "model_trained_allergens_v2": 143,
+  "profile_match_only_allergens": [
+    "cocoa",
+    "duck",
+    "goose"
+  ],
+  "protected_words_count": 10902,
+  "off_concepts_count": 6695,
+  "additives_total": 35,
+  "additives_by_tier": {
+    "tier_1": 3,
+    "tier_2": 18,
+    "tier_3": 14
+  },
+  "typed_aliases_count": 66,
+  "group_aliases_count": 34,
+  "distinct_groups_count": 12,
+  "distinct_groups": [
+    "Cereals & grains",
+    "Crustaceans",
+    "Dairy / milk",
+    "Fish",
+    "Gluten-containing grains",
+    "Legumes & pulses",
+    "Legumes (beans & pulses)",
+    "Molluscs",
+    "Seafood",
+    "Seeds",
+    "Shellfish",
+    "Tree nuts"
+  ],
+  "spelling_vocab": {
+    "allergen_terms": 2009,
+    "allergen_single_words": 916,
+    "additive_terms": 370,
+    "harmless_words": 7812,
+    "unigram_counts": 5050,
+    "bigram_counts": 1575
+  },
+  "glossary_total_records": 36052,
+  "glossary_allergen_coverage_count": 133,
+  "glossary_per_language": {
+    "ar": {
+      "total": 1002,
+      "allergen_records": 333,
+      "harmless_records": 669,
+      "harmless_share_pct": 66.8,
+      "reviewed": 0,
+      "distinct_allergens_covered": 93
+    },
+    "bn": {
+      "total": 439,
+      "allergen_records": 222,
+      "harmless_records": 217,
+      "harmless_share_pct": 49.4,
+      "reviewed": 129,
+      "distinct_allergens_covered": 64
+    },
+    "de": {
+      "total": 4033,
+      "allergen_records": 1652,
+      "harmless_records": 2381,
+      "harmless_share_pct": 59.0,
+      "reviewed": 0,
+      "distinct_allergens_covered": 119
+    },
+    "en": {
+      "total": 5786,
+      "allergen_records": 2490,
+      "harmless_records": 3296,
+      "harmless_share_pct": 57.0,
+      "reviewed": 0,
+      "distinct_allergens_covered": 124
+    },
+    "es": {
+      "total": 3272,
+      "allergen_records": 1356,
+      "harmless_records": 1916,
+      "harmless_share_pct": 58.6,
+      "reviewed": 0,
+      "distinct_allergens_covered": 109
+    },
+    "fr": {
+      "total": 5231,
+      "allergen_records": 2122,
+      "harmless_records": 3109,
+      "harmless_share_pct": 59.4,
+      "reviewed": 0,
+      "distinct_allergens_covered": 119
+    },
+    "hi": {
+      "total": 483,
+      "allergen_records": 187,
+      "harmless_records": 296,
+      "harmless_share_pct": 61.3,
+      "reviewed": 0,
+      "distinct_allergens_covered": 75
+    },
+    "id": {
+      "total": 688,
+      "allergen_records": 242,
+      "harmless_records": 446,
+      "harmless_share_pct": 64.8,
+      "reviewed": 0,
+      "distinct_allergens_covered": 78
+    },
+    "it": {
+      "total": 4792,
+      "allergen_records": 2189,
+      "harmless_records": 2603,
+      "harmless_share_pct": 54.3,
+      "reviewed": 0,
+      "distinct_allergens_covered": 121
+    },
+    "ja": {
+      "total": 1429,
+      "allergen_records": 491,
+      "harmless_records": 938,
+      "harmless_share_pct": 65.6,
+      "reviewed": 0,
+      "distinct_allergens_covered": 98
+    },
+    "ko": {
+      "total": 947,
+      "allergen_records": 310,
+      "harmless_records": 637,
+      "harmless_share_pct": 67.3,
+      "reviewed": 0,
+      "distinct_allergens_covered": 87
+    },
+    "ms": {
+      "total": 484,
+      "allergen_records": 196,
+      "harmless_records": 288,
+      "harmless_share_pct": 59.5,
+      "reviewed": 0,
+      "distinct_allergens_covered": 71
+    },
+    "pt": {
+      "total": 2062,
+      "allergen_records": 724,
+      "harmless_records": 1338,
+      "harmless_share_pct": 64.9,
+      "reviewed": 0,
+      "distinct_allergens_covered": 98
+    },
+    "ru": {
+      "total": 1483,
+      "allergen_records": 536,
+      "harmless_records": 947,
+      "harmless_share_pct": 63.9,
+      "reviewed": 0,
+      "distinct_allergens_covered": 104
+    },
+    "th": {
+      "total": 588,
+      "allergen_records": 210,
+      "harmless_records": 378,
+      "harmless_share_pct": 64.3,
+      "reviewed": 0,
+      "distinct_allergens_covered": 75
+    },
+    "tr": {
+      "total": 794,
+      "allergen_records": 282,
+      "harmless_records": 512,
+      "harmless_share_pct": 64.5,
+      "reviewed": 0,
+      "distinct_allergens_covered": 88
+    },
+    "ur": {
+      "total": 275,
+      "allergen_records": 132,
+      "harmless_records": 143,
+      "harmless_share_pct": 52.0,
+      "reviewed": 0,
+      "distinct_allergens_covered": 65
+    },
+    "zh-CN": {
+      "total": 1147,
+      "allergen_records": 160,
+      "harmless_records": 987,
+      "harmless_share_pct": 86.1,
+      "reviewed": 0,
+      "distinct_allergens_covered": 33
+    },
+    "zh-TW": {
+      "total": 1117,
+      "allergen_records": 128,
+      "harmless_records": 989,
+      "harmless_share_pct": 88.5,
+      "reviewed": 0,
+      "distinct_allergens_covered": 32
+    }
+  },
+  "test_functions_count": 325
+}

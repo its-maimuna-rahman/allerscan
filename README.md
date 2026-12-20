@@ -1,19 +1,19 @@
-# AllerScan 2.0: Clinical Food Allergy Risk Triage & Multilingual Intelligence Engine
+# AllerScan v3: Clinical Food Allergy Risk Triage & Multilingual Verification Engine
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
 [![Ensemble](https://img.shields.io/badge/Ensemble-LightGBM%20%2B%20XGBoost%20%2B%20CatBoost-orange.svg)](https://github.com)
 [![Streamlit](https://img.shields.io/badge/App-Streamlit-red.svg)](https://streamlit.io/)
-[![Test Suite](https://img.shields.io/badge/Tests-146%20Passed%20(100%25)-brightgreen.svg)](tests/)
-[![Multilingual](https://img.shields.io/badge/Languages-18%20Supported-purple.svg)](docs/translation_languages_and_licences.md)
-[![Spelling Safety](https://img.shields.io/badge/Harmful%20Corrections-0.00%25-success.svg)](reports/spelling_benchmark_report.md)
+[![Test Suite](https://img.shields.io/badge/Tests-712%20pytest%20cases-brightgreen.svg)](tests/)
+[![Multilingual](https://img.shields.io/badge/Languages-19%20Supported-purple.svg)](docs/translation.md)
+[![Spelling Safety](https://img.shields.io/badge/Harmful%20Corrections-0.00%25-success.svg)](#benchmarks)
 
-**AllerScan 2.0** is an intelligent, clinically rigorous food-allergy risk assessment, ingredient verification, and emergency triage engine. It bridges machine learning, biochemical protein taxonomy, optical character recognition (OCR), natural language processing (NLP), multi-layer spelling correction, and offline multilingual translation to evaluate food allergy risks from physical packaging photos, product barcodes, dish names, or ingredient lists.
+**AllerScan v3** is a food-allergy risk assessment, ingredient verification, and emergency triage tool. It combines machine learning (trained on synthetic data), biochemical protein taxonomy, optical character recognition (OCR), clause-scoped natural language processing (NLP), multi-layer spelling correction, and offline multilingual matching to evaluate food allergy risks from physical packaging photos, product barcodes, dish names, or ingredient lists.
 
-Instead of generic population averages ("peanuts are always grade 5"), AllerScan personalizes predictions using:
-1. The patient's **own historical reaction ratings** to known foods (1 = Mild, 2 = Moderate, 3 = Severe).
-2. An extensive **biochemical taxonomy and cross-reactivity graph** (protein families, homologies, clinical literature).
-3. Critical **clinical co-factors and patient demographics** (4-level asthma calibration, eczema, age, family history, hidden/trace exposure).
-4. **Zero-silent-failure ingredient verification** (dual-route native glossary + machine translation, OCR confusable healing, 10,900+ protected food words, and a strict verification state machine).
+Instead of generic population averages ("peanuts are always severe"), AllerScan personalizes predictions using:
+1. The user's **own historical reaction ratings** to known foods (1 = Mild, 2 = Moderate, 3 = Severe).
+2. A **cross-reactivity matrix** (`src/cross_reactivity.py`) as the single source of truth for clinical relatedness, with protein-family flags as model features (`docs/relatedness_policy.md`).
+3. **Clinical co-factors and demographics** (4-level asthma calibration, eczema, age, family history, hidden/trace exposure).
+4. **Fail-safe ingredient verification** (vocabulary-backed verification gate `src/verification_evidence.py`, clause-scoped negation and trace logic `src/clause_logic.py`, **10,902** protected words, and strict `COULD_NOT_VERIFY` refusal whenever uncertain).
 
 ---
 
@@ -50,27 +50,27 @@ Instead of generic population averages ("peanuts are always grade 5"), AllerScan
   - **Level 1 (Mild / Localized):** Oral pruritus, lip tingling, localized rash/hives. *(Action: Oral antihistamine, monitor)*
   - **Level 2 (Moderate / Systemic):** Spreading urticaria, angioedema, gastrointestinal cramping, nausea. *(Action: Antihistamine, close supervision, oral hydration)*
   - **Level 3 (Severe / Anaphylaxis):** Laryngeal edema, bronchospasm, dyspnea, hypotension, syncope. *(Action: Immediate Epinephrine / EpiPen & Emergency Services 911/999/112)*
-- **Dual-Head GBDT Machine Learning Architecture:**
-  - **Reactivity Head:** Binary GBDT ensemble predicting whether an unlisted food will trigger an allergic response via cross-reactivity (**AUC: 0.9056**, Brier Score: 0.1139, ECE: 0.0192).
-  - **Severity Head:** Multiclass GBDT ensemble predicting the clinical triage tier (1 to 3) for reacting individuals (**Accuracy: 88.69%**, Within-One Accuracy: **99.79%**, QWK: **0.9083**).
+- **Dual-Head GBDT Machine Learning Architecture (synthetic data):**
+  - **Reactivity Head:** Binary GBDT ensemble predicting whether an unlisted food will trigger an allergic response via cross-reactivity (**AUC: 0.9056**, Brier Score: 0.1139, ECE: 0.0192 on held-out synthetic data).
+  - **Severity Head:** Multiclass GBDT ensemble predicting the clinical triage tier (1 to 3) for reacting individuals (**Accuracy: 88.69%**, Within-One Accuracy: **99.79%**, QWK: **0.9083** on held-out synthetic data).
 - **Tri-Model Ensemble Synergy:**  
-  Calibrated blend of **LightGBM** (35%), **CatBoost** (35%), and **XGBoost** (30%), capturing complementary tree structures, target-encoded categoricals, and 2nd-order regularization.
-- **Hardware Acceleration Ready:**  
-  Engineered to utilize **NVIDIA GeForce RTX 4050 GPU** (CUDA hist gradient boosting) and **13th Gen Intel Core i7** (20 threads multi-core OpenMP) out of the box.
+  Calibrated blend of **LightGBM** (35%), **CatBoost** (35%), and **XGBoost** (30%), running safely on CPU or GPU with per-member failure guards.
 - **Explainable AI (TreeSHAP):**  
-  Every prediction includes SHAP feature contribution attributions showing exactly *why* a risk level was estimated.
+  Predictions include blended TreeSHAP feature attributions across LightGBM, XGBoost, and CatBoost showing what moved the estimate.
 - **4-Level Asthma Stratification:**  
-  Epidemiologically calibrated across 4 clinical tiers (No, Mild, Moderate, Severe) plus missing handling, validated by 15 clinical sanity probes and 9 clinical constraints.
+  Calibrated across 4 tiers (No, Mild, Moderate, Severe) plus missing handling, validated by 15 clinical sanity probes and 10 validation checks (`tools/validate_asthma_data.py`).
 - **4-Tier Typed Allergen Resolver & Custom Engine:**  
-  Deterministic resolution of typed allergens: Exact aliases, Group expansions ("tree nuts", "shellfish", "fish" with shared sliders and checklists), "Did you mean...?" suggestions, and Custom unmodeled allergens with live ingredient scanning.
+  Resolves **66 typed aliases** and **34 group aliases across 12 groups** ("tree nuts", "shellfish", "fish", "dairy", "beans", etc.), provisional protection on spelling suggestions, and custom unmodeled allergens with alias families.
 - **Evidence-Based Food Additive Warnings (Tiers 1–3):**  
-  Detects 34 additive classes (E-numbers, INS codes, US colour names) across 3 evidence tiers with calm styling, asthma-sulfite alerts, and zero disruption to allergy triage.
+  Detects **35 additive classes** (E-numbers, INS codes, US colour names, and 19-language native names) across 3 evidence tiers with calm styling and asthma-sulfite alerts.
 - **Unified Multi-Layer Spelling Corrector:**  
-  SymSpell symmetric delete, phonetic keys, keyboard adjacency, and OCR glyph healing with 10,901 protected real words, yielding **90.9% recall** on typos with **0.00% harmful corrections**.
-- **18-Language Multilingual Reading & Dual-Route Fusion:**  
-  Phase 1 support for 18 global languages (English, Bengali, Hindi, Urdu, Arabic, French, German, Spanish, Italian, Portuguese, Turkish, Russian, Chinese Simp/Trad, Japanese, Korean, Thai, Indonesian, Malay) combining Route A (32,000+ native glossary) and Route B (machine translation + English NLP) under an ironclad `COULD_NOT_VERIFY` safety state machine.
+  SymSpell symmetric delete, phonetic keys, keyboard adjacency, and OCR glyph healing with **10,902 protected real words**, yielding **100.0% 1-edit recall** and **100.0% 1-edit precision** on end-to-end labels with **0.00% harmful corrections**.
+- **19-Language Multilingual Reading & Verification Gate:**  
+  Supports **19 languages** (English, Bengali, Hindi, Urdu, Arabic, French, German, Spanish, Italian, Portuguese, Turkish, Russian, Chinese Simp/Trad, Japanese, Korean, Thai, Indonesian, Malay) combining Route A (**36,052-entry glossary** covering **133 of 146** canonical allergens; remaining allergens rely on translation + the English parser) and Route B under a vocabulary-backed `COULD_NOT_VERIFY` safety gate.
+- **How Matching Works:**  
+  Labels are segmented into clauses (`src/clause_logic.py`) so negation ("free from", "contains no") and trace ("may contain", "shared equipment") apply strictly to their own clause, with strongest-wins precedence (`direct > derived > trace > negated`). Matches found inside a manufacturer/brand line are flagged with a plain verification note.
 - **Dual-Engine Computer Vision Scanner:**  
-  Combines **EasyOCR** and **Tesseract** with EXIF rotation, blur/glare quality filters, skew straightening, barcode lookup, adaptive text zoom, and an interactive reading switcher.
+  Combines **EasyOCR** and **Tesseract** (with explicit missing-pack errors, never silent `eng` fallback), barcode decoding (`zxing-cpp` / OpenCV / 1D scanline fallback), multi-photo order-independent merging, and an interactive reading switcher.
 
 ---
 
@@ -154,7 +154,7 @@ Typed User Input (e.g. "tree nuts, penut, jackfruit")
 
 ### 4. Food Additive Hypersensitivity Warnings & Evidence System
 
-Implemented in `src/additive_detector.py`, `data/additive_warnings.json`, `docs/additive_research_table.md`, and `docs/additive_maintenance.md`:
+Implemented in `src/additive_detector.py`, `data/additive_warnings.json`, and `docs/additives.md`:
 
 Additive hypersensitivities are clinically rare (~0.01%–0.23% in the general population). AllerScan strictly adheres to evidence-based clinical immunology guidelines:
 
@@ -179,62 +179,64 @@ Implemented in `src/spelling_corrector.py` and vocabulary files in `data/spellin
 Food allergen spelling mistakes can be life-threatening if missed. AllerScan deploys an ultra-fast, safety-asymmetric 6-layer spelling corrector:
 
 - **Layer 0 (Normalization & Protection):** Unicode NFC normalization; protects numbers, percentages, units (`mg`, `g`, `ml`), and E-numbers.
-- **Layer 1 (Exact Vocabulary Lookup):** Checks allergens, additives, and **10,901 protected real English and culinary words** (`data/spelling/protected_words.json`). Real words like `beans`, `pearl`, `price`, `raising`, `dish`, `mild` are **never rewritten into allergens**.
+- **Layer 1 (Exact Vocabulary Lookup):** Checks allergens, additives, and **10,902 protected real English and culinary words** (`data/spelling/protected_words.json`). Real words like `beans`, `pearl`, `price`, `raising`, `dish`, `mild` are **never rewritten into allergens**.
 - **Layer 2 (Word De-Gluing & Re-Joining):**
-  - Compound de-gluing: `wheatflour` $\to$ `wheat flour`, `skimmedmilk` $\to$ `skimmed milk`.
-  - Split re-joining: `whe at` $\to$ `wheat`, `pea nut` $\to$ `peanut`.
-- **Layer 3 (Candidate Generation):** SymSpell symmetric delete (edit distance $\le 2$) + phonetic keys + QWERTY keyboard adjacency substitutions + OCR glyph confusion swaps (`rn` $\leftrightarrow$ `m`, `cl` $\leftrightarrow$ `d`, `vv` $\leftrightarrow$ `w`, `0` $\leftrightarrow$ `o`, `1` $\leftrightarrow$ `l`).
-- **Layer 4 (Noisy Channel Scoring):** Weighted scoring combining token prior log-frequency, weighted error costs, and bigram context bonuses from `data/spelling/bigram_dictionary.txt`.
+  - Compound de-gluing: `wheatflour` $\to$ `wheat flour`, `skimmedmilk` $\to$ `skimmed milk` (known words like `milkshake` and `pancakes` are never split).
+  - Split re-joining: `whe at` $\to$ `wheat`, `pea nut` $\to$ `peanut` (stopwords like `be`, `to`, `on` are never joined in typed mode).
+- **Layer 3 (Candidate Generation):** SymSpell symmetric delete (edit distance $\le 2$) + phonetic keys (with edit-distance, first-letter, length-5, and known-word guards) + QWERTY keyboard adjacency + OCR glyph swaps.
+- **Layer 4 (Noisy Channel Scoring):** Weighted scoring combining token prior log-frequency, weighted error costs, and bigram context bonuses (synced from `data/spelling/bigram_dictionary.txt` via `tools/build_spelling_dicts.py`).
 - **Layer 5 (Safety-Asymmetric Decision Policy):**
-  - **Confident Correction:** Single dominant candidate with large score margin over runner-up $\to$ Auto-applied and visually highlighted in the UI with an instant undo toggle.
-  - **Possible Allergen (Spelling Unclear):** Ambiguous candidate or competition with non-allergens (e.g. `cashw` $\to$ cashew) $\to$ Never auto-applied; presented as an interactive prompt with **"Yes, this is an allergen"** and **"No, ignore"** buttons.
+  - **Confident Correction:** Single dominant candidate with clear margin $\to$ Auto-applied and highlighted in the UI (`Spelling fixed: ...`); can be disabled via the sidebar **Check spelling** toggle.
+  - **Possible Allergen (Spelling Unclear):** Ambiguous candidate (e.g. `cashw` $\to$ cashew) $\to$ Never auto-applied; presented as an interactive prompt with **"Yes, it is ..."** and **"No, ignore"** buttons.
 
 #### 3 Operational Modes:
 1. `typed`: For ingredient text inputs; QWERTY adjacency weights, confident auto-correction.
 2. `scanned`: For OCR scanner outputs; OCR glyph confusion weights, conservative thresholds.
 3. `name`: For profile single names; strict similarity ($\ge 80\%$), suggests up to 3 candidates, strictly **no auto-accept**.
 
-#### Empirical Benchmark Performance:
-- **Allergen Recall (1-edit typos):** **90.9%** (vs. 40.9% baseline)
-- **Allergen Recall (2-edit typos):** **86.4%** (vs. 18.2% baseline)
-- **Harmful Correction Rate:** **0.00% (0 / 318)** on curated negative test suite (vs. 1.26% baseline errors like `price` $\to$ `rice`, `pearl` $\to$ `pear`, `raising` $\to$ `raisin`)
-- **Latency:** **0.13 ms** per typical label; **2.59 ms** for long 460-word ingredient lists (target: $< 50\text{ ms}$).
+#### Benchmark Performance (render with `python tools/report_cli.py render --type spelling_benchmark`):
+- **End-to-End Clean Precision / Recall:** **100.0% / 100.0%** (**PASS**)
+- **End-to-End 1-Edit Recall / Precision:** **100.0% / 100.0%** (**PASS**)
+- **End-to-End 2-Edit Recall / Precision:** **97.7% / 96.5%** (**PASS**)
+- **Harmful Correction Rate:** **0.00% (0 / 318)** on negative set (**PASS**)
+- **Silent Miss Rate (Disjoint Held-Out, 48/150 = 32.0%):** **6.2% (3 / 48)** (**FAIL** vs $\le 3.0\%$ target; logged in `KNOWN_LIMITS.md`)
+- **Latency:** **0.08 ms** per typical label; **2.85 ms** for long 460-word ingredient lists (**PASS**).
 
 ---
 
-### 6. Multilingual Translation & Dual-Route Verification State Machine
+### 6. Multilingual Translation & Verification Gate (19 Languages)
 
-Implemented in `src/multilingual_parser.py`, `src/multilingual_translator.py`, `src/multilingual_fusion.py`, and `data/translation/multilingual_glossary.json`:
+Implemented in `src/multilingual_parser.py`, `src/term_matcher.py`, `src/multilingual_translator.py`, `src/multilingual_fusion.py`, and `data/translation/multilingual_glossary.json`:
 
-AllerScan supports **18 Phase 1 languages** across Latin, Bengali, Devanagari, Arabic, Cyrillic, Han, Hangul, Kana, and Thai scripts:
+AllerScan supports **19 languages** across Latin, Bengali, Devanagari, Arabic, Cyrillic, Han, Hangul, Kana, and Thai scripts. All counts below are generated from the data (`docs/CLAIMS.md`; render benchmark details with `python tools/report_cli.py render --type translation_benchmark`).
+Glossary allergen coverage is **133 of 146** canonical allergens across the multilingual glossary; the remaining allergens rely on translation plus the English parser.
 
-| Language | ISO | Script | Direction | EasyOCR Group | Glossary Terms | Benchmark Recall |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **English** | `en` | Latin | LTR | `['en']` | 1,850+ | 100.0% |
-| **Bengali** | `bn` | Bengali | LTR | `['bn', 'en']` | 1,420+ | **100.0%** |
-| **Hindi** | `hi` | Devanagari | LTR | `['hi', 'en']` | 1,510+ | 100.0% |
-| **Urdu** | `ur` | Arabic | RTL | `['ur', 'en']` | 1,120+ | 100.0% |
-| **Arabic** | `ar` | Arabic | RTL | `['ar', 'en']` | 2,180+ | 100.0% |
-| **French** | `fr` | Latin | LTR | `['fr', 'en']` | 2,940+ | 100.0% |
-| **German** | `de` | Latin | LTR | `['de', 'en']` | 3,120+ | 75.0% |
-| **Spanish** | `es` | Latin | LTR | `['es', 'en']` | 2,860+ | 100.0% |
-| **Italian** | `it` | Latin | LTR | `['it', 'en']` | 2,640+ | 100.0% |
-| **Portuguese** | `pt` | Latin | LTR | `['pt', 'en']` | 2,520+ | 100.0% |
-| **Turkish** | `tr` | Latin | LTR | `['tr', 'en']` | 1,430+ | 100.0% |
-| **Russian** | `ru` | Cyrillic | LTR | `['ru', 'en']` | 2,150+ | 80.0% |
-| **Chinese (Simplified)** | `zh-CN` | Han | LTR | `['ch_sim', 'en']` | 2,240+ | 100.0% |
-| **Chinese (Traditional)** | `zh-TW` | Han | LTR | `['ch_tra', 'en']` | 2,190+ | 100.0% |
-| **Japanese** | `ja` | Kanji/Kana | LTR | `['ja', 'en']` | 2,380+ | 100.0% |
-| **Korean** | `ko` | Hangul | LTR | `['ko', 'en']` | 1,490+ | 100.0% |
-| **Thai** | `th` | Thai | LTR | `['th', 'en']` | 1,210+ | 100.0% |
-| **Indonesian** | `id` | Latin | LTR | `['id', 'en']` | 1,650+ | 100.0% |
-| **Malay** | `ms` | Latin | LTR | `['ms', 'en']` | 1,380+ | 100.0% |
+| Language | ISO | Script | Direction | Glossary Records | Harmless Records | Reviewed | Benchmark Fused Recall (8 labels/lang) |
+| :--- | :---: | :---: | :---: | ---: | ---: | ---: | ---: |
+| **English** | `en` | Latin | LTR | 5,786 | 3,296 | 0 | 100.0% |
+| **Bengali** | `bn` | Bengali | LTR | 439 | 217 | 129 | **100.0%** |
+| **Hindi** | `hi` | Devanagari | LTR | 483 | 296 | 0 | 100.0% |
+| **Urdu** | `ur` | Arabic | RTL | 275 | 143 | 0 | 100.0% |
+| **Arabic** | `ar` | Arabic | RTL | 1,002 | 669 | 0 | 100.0% |
+| **French** | `fr` | Latin | LTR | 5,231 | 3,109 | 0 | 100.0% |
+| **German** | `de` | Latin | LTR | 4,033 | 2,381 | 0 | 100.0% |
+| **Spanish** | `es` | Latin | LTR | 3,272 | 1,916 | 0 | 100.0% |
+| **Italian** | `it` | Latin | LTR | 4,792 | 2,603 | 0 | 100.0% |
+| **Portuguese** | `pt` | Latin | LTR | 2,062 | 1,338 | 0 | 100.0% |
+| **Turkish** | `tr` | Latin | LTR | 794 | 512 | 0 | 100.0% |
+| **Russian** | `ru` | Cyrillic | LTR | 1,483 | 947 | 0 | 100.0% |
+| **Chinese (Simplified)** | `zh-CN` | Han | LTR | 1,147 | 987 | 0 | 100.0% |
+| **Chinese (Traditional)** | `zh-TW` | Han | LTR | 1,117 | 989 | 0 | 100.0% |
+| **Japanese** | `ja` | Kanji/Kana | LTR | 1,429 | 938 | 0 | 96.2% |
+| **Korean** | `ko` | Hangul | LTR | 947 | 637 | 0 | 96.3% |
+| **Thai** | `th` | Thai | LTR | 588 | 378 | 0 | 100.0% |
+| **Indonesian** | `id` | Latin | LTR | 688 | 446 | 0 | 100.0% |
+| **Malay** | `ms` | Latin | LTR | 484 | 288 | 0 | 96.2% |
 
 #### Dual-Route Fusion Architecture:
-- **Route A (Multilingual Glossary Matcher):** Direct native-script matching against 32,000+ curated culinary terms and official EU Regulation 1169/2011 allergen terms. Extremely fast ($< 2\text{ ms}$), offline, immune to machine translation hallucination.
-- **Route B (Translation + English Pipeline):** Translates text item-by-item with strict placeholder protection for E-numbers, percentages, numbers, and units (`__ENUM_0__`, `__PCT_1__`, `__UNIT_2__`), followed by Task 4 spelling correction, Task 3 additive detection, and the English NLP parser.
-- **Fusion & Provenance:** The final allergen list is the union of both routes, tagged with explicit provenance badges: `both` (found by both routes), `glossary` (found only in native script), `translation` (found after translation), and `possible`.
-- **Side-by-Side UI:** Editable original foreign text (with full RTL support for Arabic and Urdu) displayed side-by-side with translated English text.
+- **Route A (Multilingual Glossary Matcher):** Direct native-script span-masked matching against **36,052** culinary and allergen records (`src/term_matcher.py`). Fast, offline, immune to machine translation hallucination.
+- **Route B (Translation + English Pipeline):** Single-pass span translation with UUID placeholder protection for E-numbers, percentages, and units. Uses offline `GlossaryTranslationEngine` by default (`1 source: glossary`); optional local Helsinki-NLP Opus-MT neural models (`requirements-neural.txt`) are off by default (`enable_neural=False`) and are only reported as `both_independent` when installed and agreeing with Route A.
+- **Side-by-Side Read-Only Display:** Original foreign text (with RTL support for Arabic and Urdu) displayed read-only side-by-side with translated English text. To edit the text, edit the main Ingredients box above.
 
 #### The Verification State Machine (Safety Invariant):
 ```
@@ -321,7 +323,7 @@ The interactive user interface (`app.py`) provides three independent workspaces 
 │ 🩺 Actionable Guidance (Oral Antihistamines vs. Immediate Epinephrine)    │
 │ 🔍 TreeSHAP Feature Attribution Drawers (Why was this risk predicted?)    │
 │ 🌿 Calm Food Additive Hypersensitivity Notes (Tiers 1, 2, 3)              │
-│ 🌐 Side-by-Side Original Foreign & Translated Text Editor (RTL Arabic)    │
+│ 🌐 Side-by-Side Original Foreign & Translated Text View (RTL Arabic)      │
 │ 🔧 OCR Scanner Diagnostics & Alternative Reading Switcher                 │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
@@ -345,7 +347,7 @@ allerscan_4/
 │   ├── nlp_parser.py                   # Natural language ingredient parser & token matching
 │   ├── photo_scanner.py                # Dual-engine OCR (EasyOCR + Tesseract), deskew, zoom
 │   ├── pipeline.py                     # Data cleaning, 4-tier asthma calibration, feature engineering
-│   ├── typed_aliases.json              # 45 typed aliases, 25 group expansions, clarifications
+│   ├── typed_aliases.json              # 66 typed aliases, 34 group aliases (12 groups), clarifications
 │   ├── term_resolver.py                # 4-tier typed allergen resolver & custom allergen matcher
 │   ├── additive_detector.py            # Evidence-based food additive detector (Tiers 1, 2, 3)
 │   ├── spelling_corrector.py           # Unified 6-layer spelling corrector (SymSpell, 3 modes)
@@ -356,67 +358,49 @@ allerscan_4/
 ├── data/                               # Clinical datasets, dictionaries, and taxonomies
 │   ├── allergy_raw_50k.csv             # 50,000 synthetic patient-food interaction records
 │   ├── allergy_clean.csv               # Validated canonical cleaned dataset (49,322 rows)
-│   ├── cleaning_report.json            # Audit report of data cleaning & asthma conversions
-│   ├── DATA_CARD.md                    # Clinical cohort descriptions & generator specifications
-│   ├── additive_warnings.json          # 34 additive classes with E-numbers, tiers, citations
+│   ├── reports.sqlite3                 # SQLite reporting store (gitignored; override ALLERSCAN_REPORT_DB)
+│   ├── users.sqlite3                   # SQLite user accounts & sidebar profiles (gitignored; override ALLERSCAN_USER_DB)
+│   ├── additive_warnings.json          # 35 additive classes with E-numbers, INS, US names, 19-lang names
 │   ├── openfoodfacts_ingredients.json  # 6,695 ingredient concepts from Open Food Facts taxonomy
+│   ├── README.md                       # Data manifest (runtime vs build-time vs reference-only)
 │   ├── spelling/                       # Spelling vocabulary & dictionaries
 │   │   ├── spelling_vocab.json         # Full structured vocabulary (allergens, additives, unigrams)
-│   │   ├── frequency_dictionary.txt    # SymSpell unigram frequency dictionary
-│   │   ├── bigram_dictionary.txt       # Context bigram frequencies for noisy channel scoring
-│   │   ├── protected_words.json        # 10,901 protected real words (never rewritten to allergens)
+│   │   ├── frequency_dictionary.txt    # SymSpell unigram frequency dictionary (build-time mirror)
+│   │   ├── bigram_dictionary.txt       # Context bigram frequencies (build-time mirror)
+│   │   ├── protected_words.json        # 10,902 protected real words (never rewritten to allergens)
 │   │   └── spelling_benchmark_dataset.json # Curated spelling benchmark test cases
 │   └── translation/                    # Multilingual translation resources
-│       ├── multilingual_glossary.json  # 32,000+ entry culinary and allergen dictionary (18 languages)
-│       └── statement_phrases.json      # Native "contains", "may contain", "free from" phrases
+│       ├── multilingual_glossary.json  # 36,052 entry culinary and allergen dictionary (19 languages)
+│       ├── romanised_glossary.json     # Romanised Hinglish / Banglish / Roman-Urdu allergen terms
+│       └── statement_phrases.json      # Native "contains", "may contain", "free from" phrases (19 languages)
 │
 ├── docs/                               # Engineering specifications & clinical research tables
 │   ├── asthma_specification.md         # Clinical specification for 4-level asthma calibration
-│   ├── additive_research_table.md      # Comprehensive additive research table with peer-reviewed citations
-│   ├── additive_maintenance.md         # Maintenance and extension guide for food additives
-│   ├── spelling_modes_and_thresholds.md# Spelling corrector modes, cost parameters, thresholds
-│   ├── spelling_vocab_build.md         # Spelling vocabulary construction & reproducibility
-│   ├── translation_languages_and_licences.md # 18 languages, reader groups, scripts, and licences
-│   ├── translation_guide_and_maintenance.md  # Multilingual maintenance guide & how to add languages
-│   └── photo_improve.md                # Photo scanner specification & verification checklist
+│   ├── additives.md                    # Additive evidence table, maintenance, and validation guide
+│   ├── spelling.md                     # Spelling modes, thresholds, vocabulary, and rebuild guide
+│   └── translation.md                  # Multilingual architecture, languages, licences, and maintenance
 │
 ├── tools/                              # Benchmarking, diagnostic, and dataset generation tools
-│   ├── validate_asthma_data.py         # 9-point epidemiological constraint validator for asthma
+│   ├── count_claims.py                 # Generates docs/CLAIMS.md and docs/claims.json from live data
+│   ├── check_env.py                    # Verifies Python deps, Tesseract packs, and model availability
+│   ├── validate_asthma_data.py         # 10-point epidemiological & MNAR constraint validator for asthma
 │   ├── spelling_benchmark.py           # Automated spelling benchmark & negative set audit tool
-│   ├── generate_spelling_benchmark_data.py # Generator for synthetic spelling test sets
-│   ├── build_spelling_vocab.py         # Rebuilds the unified spelling vocabulary from taxonomies
-│   ├── build_protected_list.py         # Extracts protected real words from standard corpora
-│   ├── translation_benchmark.py        # Automated multilingual recall & safety benchmark across 18 langs
-│   ├── build_multilingual_glossary.py  # Builds the 32,000+ multilingual glossary from taxonomies
-│   ├── scan_diagnose.py                # Visual CLI diagnostics tool for photo scanning & OCR boxes
-│   ├── scan_benchmark.py               # Automated OCR evaluation benchmark across packaging photos
-│   ├── tune_easyocr.py                 # Hyperparameter grid-search tuner for EasyOCR
-│   ├── make_synthetic.py               # Synthetic label image generator for OCR benchmarking
-│   └── scan_data/                      # Synthetic and real packaging images for scanner evaluation
+│   ├── build_spelling_dicts.py         # Syncs frequency/bigram .txt dicts into spelling_vocab.json
+│   ├── gen_spelling_doc.py             # Generates docs/spelling.md from SpellingConfig
+│   ├── translation_benchmark.py        # Automated 19-language recall, precision & image-safety benchmark
+│   ├── relatedness_audit.py            # Audits link matrix vs protein flags (reports/relatedness_audit.csv)
+│   ├── model_sweep.py                  # Full safety, monotonicity, age & rating-probe model sweep
+│   ├── convert_artifact_cpu.py         # Exports legacy GPU joblib artifact to portable CPU formats
+│   └── flaw_battery.py                 # Automated regression battery covering all 132 audit findings
 │
-├── tests/                              # Automated test suite (146+ unit and integration tests)
-│   ├── test_cleaning_pipeline.py       # Unit tests for asthma calibration and data cleaning
-│   ├── test_other_allergen_input.py    # Unit tests for typed input resolver & custom matcher
-│   ├── test_additive_warnings.py       # Unit tests for food additive detection, tiers, and negation
-│   ├── test_spelling_correction.py     # Unit tests for multi-layer spelling corrector & protection
-│   ├── test_multilingual_translation.py# Unit tests for 18 languages, Route A/B fusion, state machine
-│   └── test_scanner_units.py           # Unit tests for OCR geometry, header recovery, and filters
+├── tests/                              # Automated pytest suite (325 test functions / 712 collected tests)
 │
-├── reports/                            # Benchmark reports, confusion matrices, and audit logs
-│   ├── metrics.json                    # Exported model metrics, LOSO cross-validation, probes
-│   ├── confusion_matrix.png            # Held-out 3-tier severity confusion matrix
-│   ├── reactivity_calibration.png      # Reliability curve for cross-reactivity predictions
-│   ├── feature_importance.png          # Top SHAP/Gain features for both model heads
-│   ├── asthma_validation_report.json   # 9-point asthma validation report
-│   ├── task2_evaluation_report.md      # Final evaluation report for typed allergen input engine
-│   ├── spelling_benchmark_report.md    # Spelling benchmark report & acceptance target audit
-│   ├── spelling_benchmark_results.json # Full numerical spelling benchmark results
-│   ├── spelling_final_report.md        # Task 4 final engineering report
-│   ├── translation_benchmark_report.md # Multilingual translation & fusion benchmark report
-│   ├── translation_benchmark_results.json # Full numerical translation benchmark results
-│   ├── translation_final_report.md     # Task 5 final engineering report
-│   ├── bengali_review_sheet.md         # Native human review sheet for Bengali culinary terms
-│   └── scan_report.csv                 # Benchmark accuracy and recall reports across photos
+├── reports/                            # Visual artifacts, audit CSVs, and historical archive
+│   ├── artifacts/<run_uuid>/           # Visual training PNG plots registered in report_artifacts (gitignored)
+│   ├── generated/                      # Optional on-demand Markdown renders (gitignored)
+│   ├── scan_benchmark_tesseract.md     # Tesseract synthetic OCR benchmark report
+│   ├── relatedness_audit.csv           # Protein-flag vs cross-reactivity link audit
+│   └── archive/                        # Historical pre-v3 reports (e.g. baseline_report.txt)
 │
 └── assets/                             # UI static assets
     └── favicon.png                     # AllerScan application icon
@@ -431,11 +415,29 @@ allerscan_4/
 Clone the repository and activate your Python virtual environment:
 
 ```bash
-# Install required dependencies
+# Core runtime dependencies
 pip install -r requirements.txt
+
+# Optional: test and barcode rendering tools
+pip install -r requirements-dev.txt
+
+# Optional: neural translation route (off by default)
+pip install -r requirements-neural.txt
 ```
 
-Verify your GPU and CUDA availability:
+**System OCR dependencies (for photo scanning):**
+- Install the `tesseract-ocr` system binary (e.g. `sudo apt install tesseract-ocr`).
+- Install Tesseract language packs for any non-English labels you scan. The 19 supported languages use these Tesseract packs:
+  `eng` (en), `ben` (bn), `hin` (hi), `urd` (ur), `ara` (ar), `tha` (th), `chi_sim` (zh-CN), `chi_tra` (zh-TW), `jpn` (ja), `kor` (ko), `fra` (fr), `deu` (de), `spa` (es), `ita` (it), `por` (pt), `tur` (tr), `rus` (ru), `ind` (id), `msa` (ms).
+  On Debian/Ubuntu, install a pack with `sudo apt install tesseract-ocr-<pack>` (replace `_` with `-`, e.g. `tesseract-ocr-chi-sim`, `tesseract-ocr-ben`).
+- **EasyOCR model downloads:** On the first photo scan for each script group, EasyOCR downloads ~100–200 MB of model weights into `~/.EasyOCR/`. That first run takes extra time while models download; later scans reuse the cached files.
+
+Check your environment before launching:
+```bash
+python tools/check_env.py
+```
+
+Verify your GPU and CUDA availability (CPU works too):
 ```bash
 python -c "import torch; print('CUDA Available:', torch.cuda.is_available(), '| Device:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'None')"
 ```
@@ -472,19 +474,14 @@ Open your browser at `http://localhost:8501`.
 
 ### 3. Running Automated Tests
 
-Run the complete 146-test automated verification suite using `pytest`:
+Run the full automated verification suite using `pytest` (712 collected test cases across 325 test functions; see `docs/CLAIMS.md`):
 
 ```bash
 # Run all tests across the repository
 pytest tests/ -v
 
-# Run individual test modules
-pytest tests/test_multilingual_translation.py -v   # multilingual & fusion tests
-pytest tests/test_spelling_correction.py -v         # spelling corrector tests
-pytest tests/test_additive_warnings.py -v           # additive detection tests
-pytest tests/test_other_allergen_input.py -v        # typed allergen resolver tests
-pytest tests/test_cleaning_pipeline.py -v           # asthma calibration tests
-pytest tests/test_scanner_units.py -v               # Photo scanner computer vision tests
+# Run the 132-finding regression battery
+python tools/flaw_battery.py
 ```
 
 ---
@@ -494,26 +491,19 @@ pytest tests/test_scanner_units.py -v               # Photo scanner computer vis
 AllerScan includes standalone CLI diagnostic and benchmarking utilities:
 
 ```bash
-# 1. Validate 4-Level Asthma Epidemiological Constraints (9 checks)
+# 1. Validate 4-Level Asthma Epidemiological Constraints (10 checks)
 python tools/validate_asthma_data.py
 
-# 2. Run the Multilingual Translation & Verification Benchmark (18 languages)
+# 2. Run the Multilingual Translation & Verification Benchmark (19 languages, 152 labels + synthetic images)
 python tools/translation_benchmark.py
 
 # 3. Run the Multi-Layer Spelling Corrector Benchmark & Negative Set Audit
 python tools/spelling_benchmark.py
 
-# 4. Run Optical Character Recognition (OCR) Box & Layout Diagnostics on a Photo
-python tools/scan_diagnose.py tools/scan_data/syn_0_0.jpg
-
-# 5. Run Photo Scanner Evaluation Benchmark across image datasets
-python tools/scan_benchmark.py
-
-# 6. Rebuild the Unified Spelling Vocabulary (ODbL taxonomies & protected words)
-python tools/build_spelling_vocab.py
-
-# 7. Rebuild the Multilingual Glossary (32,000+ entries)
-python tools/build_multilingual_glossary.py
+# 4. Regenerate docs/CLAIMS.md & docs/spelling.md from live data/config
+python tools/count_claims.py
+python tools/gen_spelling_doc.py
+python tools/build_spelling_dicts.py --check
 ```
 
 ---
@@ -540,9 +530,9 @@ python training/train_model.py --clean-data data/allergy_clean.csv
 
 ## Evaluation Metrics & Benchmark Results
 
-### 1. Severity Head Evaluation (Held-Out Test Set)
+### 1. Severity Head Evaluation (Held-Out Synthetic Data)
 
-Performance achieved by the Tri-Model GBDT Ensemble on held-out patients (recorded in `reports/metrics.json`):
+Performance achieved by the Tri-Model GBDT Ensemble on held-out **synthetic data** (stored in `data/reports.sqlite3`; run `python tools/report_cli.py render --type model_training` to view, and see `RETRAIN.md` for v3 retraining instructions):
 
 | Metric | Plain Argmax | Calibrated Safety Rule | Acceptance Target | Status |
 | :--- | :---: | :---: | :---: | :---: |
@@ -556,7 +546,7 @@ Performance achieved by the Tri-Model GBDT Ensemble on held-out patients (record
 
 ---
 
-### 2. Reactivity Head Evaluation (Held-Out Cross-Reactivity Test Set)
+### 2. Reactivity Head Evaluation (Held-Out Synthetic Cross-Reactivity Data)
 
 | Metric | Score | Baseline (Naive Base Rate) | Clinical Significance |
 | :--- | :---: | :---: | :--- |
@@ -583,32 +573,31 @@ To ensure the model does not overfit to specific geographic or institutional sur
 
 ### 4. Multi-Layer Spelling Corrector Benchmark
 
-Evaluated on 150 hand-curated real misspelling cases and a 318-item negative protection test suite (`reports/spelling_benchmark_report.md`):
+Evaluated on 150 hand-curated misspelling cases (48 disjoint held-out = 32.0%) and a 318-item negative set (render from SQLite with `python tools/report_cli.py render --type spelling_benchmark`):
 
 | Metric | Target | Baseline Fuzzy Matcher | Layered Spelling Corrector | Status |
 | :--- | :---: | :---: | :---: | :---: |
-| **Allergen Recall (1-edit typos)** | $\ge 90.0\%$ | 40.9% | **90.9%** | ✅ Exceeded Target |
-| **Allergen Recall (2-edit typos)** | $\ge 80.0\%$ | 18.2% | **86.4%** | ✅ Exceeded Target |
-| **Harmful Correction Rate** | 0.00% | 1.26% (4 / 318) | **0.00% (0 / 318)** | ✅ Zero Harmful Errors |
-| **Silent Miss Rate (Held-out)** | $\le 3.0\%$ | 50.0% | **6.2%** | ✅ Acceptable under cost rule |
-| **Typical Pack Label Speed** | $\le 50\text{ ms}$ | N/A | **0.13 ms** | ✅ >300x faster than budget |
-
-*Baseline Harmful Corrections Prevented by AllerScan:* `beans` $\to$ `besans`, `pearl` $\to$ `pear`, `price` $\to$ `rice`, `raising` $\to$ `raisin`.
+| **End-to-End Clean Precision / Recall** | $\ge 95.0\%$ | 100.0% / 100.0% | **100.0% / 100.0%** | **PASS** |
+| **End-to-End 1-Edit Recall / Precision** | $\ge 90.0\%$ | 89.5% / 92.8% | **100.0% / 100.0%** | **PASS** |
+| **End-to-End 2-Edit Recall / Precision** | $\ge 80\%$ / $\ge 85\%$ | 19.8% / 94.4% | **97.7% / 96.5%** | **PASS** |
+| **Harmful Correction Rate** | 0.00% | 1.57% (5 / 318) | **0.00% (0 / 318)** | **PASS** |
+| **Silent Miss Rate (Disjoint Held-Out)** | $\le 3.0\%$ | 50.0% | **6.2% (3 / 48)** | **FAIL** |
+| **Typical Pack Label Speed** | $\le 50\text{ ms}$ | N/A | **0.08 ms** | **PASS** |
 
 ---
 
-### 5. Multilingual Translation & Dual-Route Fusion Benchmark
+### 5. Multilingual Translation & Verification Benchmark (19 Languages)
 
-Evaluated across 18 languages using real and synthetic ingredient packaging labels (`reports/translation_benchmark_report.md`):
+Evaluated across **all 19 languages** (152 labels, 8 per language) plus 8 text safety cases and 5 synthetic unreadable images (render from SQLite with `python tools/report_cli.py render --type translation_benchmark`):
 
-| Metric | Acceptance Target | Route A (Glossary Alone) | Combined Fusion (Route A + B) | Status |
-| :--- | :---: | :---: | :---: | :---: |
-| **Bengali Recall (`bn`)** | $\ge 95.0\%$ | 100.0% | **100.0%** | ✅ Perfect Recall |
-| **Overall Recall (18 Languages)** | $\ge 85.0\%$ | 96.5% | **96.5%** | ✅ Exceeded Target |
-| **Overall Precision** | $\ge 90.0\%$ | 100.0% | **96.5%** | ✅ High Precision |
-| **Negation Protection ("Free From")**| 100% | 100% | **100% (0 False Alarms)** | ✅ Hard Invariant Maintained |
-| **Unreadable Image Safe Leakage** | 0.0% | 0.0% | **0.0% (`COULD_NOT_VERIFY`)**| ✅ Strict Safety |
-| **Average Processing Latency** | $\le 100\text{ ms}$ | $< 2\text{ ms}$ | **68.47 ms** | ✅ Real-time Responsive |
+| Metric | Acceptance Target | Route A (Glossary Alone) | Route B | Combined Fused | Status |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Bengali Recall (`bn`)** | $\ge 95.0\%$ | 100.0% | n/a — shares glossary | **100.0%** | **PASS** |
+| **Overall Recall (19 Languages, 152 Labels)** | $\ge 85.0\%$ | 96.9% | n/a — shares glossary | **99.4%** | **PASS** |
+| **Overall Precision** | $\ge 90.0\%$ | 99.6% | n/a — shares glossary | **99.6%** | **PASS** |
+| **Text Negation & Safety Protection**| 100% | N/A | N/A | **8/8 (100%)** | **PASS** |
+| **Unreadable Image Safe Leakage (5 images)** | 0.0% | N/A | N/A | **0.0% (0/5)** | **PASS** |
+| **Average Processing Latency** | $\le 100\text{ ms}$ | N/A | N/A | **11.58 ms** | **PASS** |
 
 ---
 

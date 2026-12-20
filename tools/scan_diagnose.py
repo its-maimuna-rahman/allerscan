@@ -101,9 +101,11 @@ def run_diagnostics(photo_path: str, engine: Optional[str] = None) -> None:
         pos_str = f"({b.x_min:.0f},{b.y_min:.0f})-({b.x_max:.0f},{b.y_max:.0f})"
         print(f"{idx:<4} {b.conf:<6.2f} {b.h:<8.1f} {pos_str:<28} '{b.text}'")
 
-    # 4. Text lines after layout (reading order)
+    # 4. Text lines after layout (reading order, RTL-aware per B-L13)
     print("\n--- 4. LAYOUT LINES (READING ORDER) ---")
-    grouped_lines = ps.group_boxes_into_lines(chosen_boxes)
+    sample_text = " ".join(b.text for b in chosen_boxes)
+    is_rtl = (ps.detect_script(sample_text) == "arabic")
+    grouped_lines = ps.group_boxes_into_lines(chosen_boxes, is_rtl=is_rtl)
     for idx, line in enumerate(grouped_lines, start=1):
         line_text = " ".join(b.text for b in line)
         print(f"Line {idx:02d}: {line_text}")
@@ -127,8 +129,8 @@ def run_diagnostics(photo_path: str, engine: Optional[str] = None) -> None:
         canvas = final_img.copy() if final_img.ndim == 3 else cv2.cvtColor(final_img, cv2.COLOR_GRAY2RGB)
         low_conf_thr = ps.CONFIG.get("low_conf_word", 0.45)
         for b in chosen_boxes:
-            # Green for confident, Red for low confidence (OpenCV is BGR)
-            color = (0, 200, 0) if b.conf >= low_conf_thr else (0, 0, 220)
+            # C-L9: Canvas is RGB before cvtColor(RGB2BGR), so RED is (220, 0, 0) and GREEN is (0, 200, 0)
+            color = (0, 200, 0) if b.conf >= low_conf_thr else (220, 0, 0)
             cv2.rectangle(canvas, (int(b.x_min), int(b.y_min)), (int(b.x_max), int(b.y_max)), color, 2)
             cv2.putText(canvas, f"{b.conf:.2f}", (int(b.x_min), max(12, int(b.y_min) - 4)),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.4, color, 1)

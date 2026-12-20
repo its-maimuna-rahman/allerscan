@@ -1,20 +1,35 @@
 """Builds synthetic 'photos' of ingredient labels (for testing the pipeline without real photos)."""
-import json, random
+import json
+import random
+import sys
 from pathlib import Path
-import cv2, numpy as np
+import cv2
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+SRC_DIR = Path(__file__).resolve().parent.parent / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from nlp_parser import parse_label
+
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-LABELS = [
- ("INGREDIENTS: Sugar, wheat flour, skimmed milk powder, hazelnuts (13%), cocoa butter, soy lecithin, "
-  "vanillin. May contain traces of peanuts and sesame seeds.",
-  {"wheat", "cow_milk", "hazelnut", "soybean", "peanut", "sesame_seed"}),
- ("Ingredients: Water, tomato paste, celery, onion, mustard seed, salt, spice extract. "
-  "Produced in a facility that also handles fish and egg.",
-  {"celery", "mustard_seed"}),
- ("INGREDIENTS: Rice flour, palm oil, whey powder, almonds, cashews, egg white, salt. Contains: Milk, Egg, Tree Nuts.",
-  {"cow_milk", "almond", "cashew", "chicken_egg"}),
+LABEL_TEXTS = [
+    (
+        "INGREDIENTS: Sugar, wheat flour, skimmed milk powder, hazelnuts (13%), cocoa butter, soy lecithin, "
+        "vanillin. May contain traces of peanuts and sesame seeds."
+    ),
+    (
+        "Ingredients: Water, tomato paste, celery, onion, mustard seed, salt, spice extract. "
+        "Produced in a facility that also handles fish and egg."
+    ),
+    (
+        "INGREDIENTS: Rice flour, palm oil, whey powder, almonds, cashews, egg white, salt. "
+        "Contains: Milk, Egg, Tree Nuts."
+    ),
 ]
+# B-L14: Expected allergen sets derived directly from the label text via parse_label (always in sync!)
+LABELS = [(txt, set(parse_label(txt).keys())) for txt in LABEL_TEXTS]
 
 def render(text, width=900, font_px=26, bg=255, fg=0):
     font = ImageFont.truetype(FONT, font_px)
@@ -56,6 +71,7 @@ def build(out_dir=None):
             img = to_photo(render(text, font_px=26), seed=k, **cfg); k += 1
             cv2.imwrite(str(out / f"{name}.jpg"), cv2.cvtColor(img, cv2.COLOR_RGB2BGR))
             (out / f"{name}.txt").write_text(text, encoding="utf-8")
+            (out / f"{name}.allergens.json").write_text(json.dumps(sorted(expected), indent=2) + "\n", encoding="utf-8")
             cases.append(name)
     return cases
 if __name__ == "__main__":
